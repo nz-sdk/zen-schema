@@ -1,0 +1,13 @@
+# This repository has no package manager: the only dependencies are the GitHub Actions used in
+# .github/workflows/. The container image tag in the workflows (debian:*-slim) is a string, not a
+# manifest, so Dependabot does not update it; bump it by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]

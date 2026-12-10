@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample: a page with an approval (sign) grid and a circle stamp. Not taken from any real form.
+     Version 2.0 is older than 1.3: pages carry overplus* offsets instead of margin_*. -->
+<Zen type="Report">
+    <Version version="2.0" guid="" date="2021-03-02" />
+    <reportTemplate>
+        <java_initialize><![CDATA[]]></java_initialize>
+        <java_bind><![CDATA[]]></java_bind>
+    </reportTemplate>
+    <DataSet>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" overplusleft="0" overplustop="0" overplusright="0" overplusbottom="0" designerwidth="794" designerlength="1123">
+            <java_initialize><![CDATA[]]></java_initialize>
+            <java_bind><![CDATA[]]></java_bind>
+            <Bands>
+                <Band uniquename="BackGroundBand1" objectrectleft="0" objectrecttop="0" objectrectwidth="0" objectrectheight="0" fixed_position="1" bandtype="15" masterfixed="0" headerfixed="0" enable="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" parentbandname="" masterbandname="Page1" connectionkeys="" sorttype="0" orderbytype="0">
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </Band>
+            </Bands>
+            <Sign uniquename="Sign1" fixed_position="1" row="2" col="2">
+                <java_initialize><![CDATA[]]></java_initialize>
+                <java_bind><![CDATA[]]></java_bind>
+                <TableCell uniquename="TableCell1" objectrectleft="500" objectrecttop="40" objectrectwidth="120" objectrectheight="30" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[Checked]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </TableCell>
+                <TableCell uniquename="TableCell2" objectrectleft="620" objectrecttop="40" objectrectwidth="120" objectrectheight="30" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[Approved]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </TableCell>
+                <TableCell uniquename="TableCell3" objectrectleft="500" objectrecttop="70" objectrectwidth="120" objectrectheight="30" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </TableCell>
+                <TableCell uniquename="TableCell4" objectrectleft="620" objectrecttop="70" objectrectwidth="120" objectrectheight="30" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </TableCell>
+            </Sign>
+            <Circle uniquename="Circle1" objectrectleft="40" objectrecttop="40" objectrectwidth="60" objectrectheight="60" fixed_position="1" transparent="1" textcolor="255" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="2" linetype="0" linecolor="255" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0">
+                <text><![CDATA[PAID]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+                <java_initialize><![CDATA[]]></java_initialize>
+                <java_bind><![CDATA[]]></java_bind>
+                <java_end_bind><![CDATA[]]></java_end_bind>
+            </Circle>
+        </Page>
+    </Pages>
+</Zen>

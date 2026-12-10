@@ -1,0 +1,183 @@
+# zen-schema
+
+[![CI](https://github.com/nz-sdk/zen-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/nz-sdk/zen-schema/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+Schemas for **.zen** form files, the report templates of zReport. Each format version has its own
+DTD at a fixed URL, so XML editors and tools can check the structure of a form file.
+
+- [What a .zen file is](#what-a-zen-file-is)
+- [Versions](#versions)
+- [Referencing the schema from a file](#referencing-the-schema-from-a-file)
+- [Validating with xmllint](#validating-with-xmllint)
+- [Offline and closed networks](#offline-and-closed-networks)
+- [What a DTD cannot check](#what-a-dtd-cannot-check)
+- [Repository layout](#repository-layout)
+- [Contributing](#contributing) · [Security](#security) · [License](#license)
+
+## What a .zen file is
+
+A .zen file is a UTF-8 XML document that describes one report form: paper and page setup, the
+bands that repeat over data rows, the objects placed on each page (text boxes, circles, tables of
+cells, lines, images, approval grids), the data sets the form binds to, the font table, and
+scripts that run when the report is filled.
+
+```text
+Zen type="Report"
+├── Version          format version (and, in 3.0, the line-ending settings)
+├── reportTemplate   report-level scripts
+├── DataSet          Table name="…"  (text: comma-separated column names)
+├── Fonts            Font id="…" …
+└── Pages
+    └── Page …       page scripts, then
+        ├── Bands    Band … (scripts)
+        └── Table | Box | Circle | Image | Line | Sign …
+```
+
+Object text and scripts are written as CDATA sections. Small synthetic examples of every version
+are in [`samples/`](samples/).
+
+## Versions
+
+| Version | Schema URL | Status | Notes |
+|---|---|---|---|
+| 3.0 | `https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd` | **draft** | Written by the new designer. Adds `Version@newline` (required) and `Version@xmlnewline` (optional). Script elements are optional: a 3.0 writer omits empty ones. |
+| 1.3 | `https://nz-sdk.github.io/zen-schema/1.3/zenreport.dtd` | final | Format written by the existing designers. |
+| 2.0 | `https://nz-sdk.github.io/zen-schema/2.0/zenreport.dtd` | final | **Older than 1.3.** The format number was later lowered from 2.0 to 1.3. 2.0 has `overplus*` offsets where 1.3 has `margin_*`, and has no `mode` or `Band@subreport`. |
+| 1.3 or 2.0 | `https://nz-sdk.github.io/zen-schema/legacy/zenreport.dtd` | final | Accepts both, for collections that mix the two. |
+
+Pick the schema that matches the file's `<Version version="…">`.
+
+**Final versions never change.** Their files are listed in [`SHA256SUMS`](SHA256SUMS). Any
+correction to a final version is published as a new version directory.
+
+**3.0 is a draft** until the designer that writes 3.0 is released. Until then `3.0/zenreport.dtd` may
+change. At release it is frozen like the others, and later changes go to 3.1.
+
+The 1.3, 2.0 and legacy schemas were derived from and checked against a corpus of production
+forms. Writers of 1.3 added attributes over several releases without changing the version number,
+so the schemas declare most attributes as optional (`#IMPLIED`).
+
+## Referencing the schema from a file
+
+Put a W3C [`xml-model`](https://www.w3.org/TR/xml-model/) processing instruction right after the
+XML declaration:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<Zen type="Report">
+    <Version version="3.0" newline="crlf" xmlnewline="lf" />
+    …
+```
+
+Editors that understand `xml-model` use it to check the file. Readers that do not understand it
+ignore it, so it does not change how the file is read.
+
+**Do not add a `<!DOCTYPE Zen SYSTEM "…">` declaration.** A validating parser fetches the DOCTYPE
+URL every time the file is opened, which fails without network access and makes the file depend on
+an external host. The designers also remove a DOCTYPE when they save a file. See
+[SECURITY.md](SECURITY.md).
+
+## Validating with xmllint
+
+`xmllint` comes with libxml2 (`apt install libxml2-utils` on Debian/Ubuntu; included with macOS).
+It does not read `xml-model`, so give the schema on the command line:
+
+```sh
+xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd form.zen
+```
+
+Or with a local copy of this repository:
+
+```console
+$ xmllint --noout --dtdvalid 3.0/zenreport.dtd samples/3.0/invoice.zen
+$ echo $?
+0
+$ xmllint --noout --dtdvalid 3.0/zenreport.dtd samples/invalid/3.0/missing-newline.zen
+samples/invalid/3.0/missing-newline.zen:5: element Version: validity error : Element Version does not carry attribute newline
+Document samples/invalid/3.0/missing-newline.zen does not validate against 3.0/zenreport.dtd
+$ echo $?
+3
+```
+
+No output and exit code 0 means the file is valid.
+
+## Offline and closed networks
+
+The schemas are plain files with no dependencies. Copy the version directories you need (for
+example from the [repository archive](https://github.com/nz-sdk/zen-schema/archive/refs/heads/main.zip))
+and point tools at the local copy.
+
+To keep the public URLs in files and commands but resolve them locally, use an
+[OASIS XML catalog](https://www.oasis-open.org/committees/download.php/14809/xml-catalogs.html).
+With the schema directories copied next to the catalog under `zen-schema/`:
+
+```xml
+<?xml version="1.0"?>
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+  <rewriteSystem systemIdStartString="https://nz-sdk.github.io/zen-schema/" rewritePrefix="zen-schema/"/>
+  <rewriteURI    uriStartString="https://nz-sdk.github.io/zen-schema/"      rewritePrefix="zen-schema/"/>
+</catalog>
+```
+
+```console
+$ XML_CATALOG_FILES=/opt/xml/catalog.xml \
+    xmllint --nonet --noout --dtdvalid https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd form.zen
+$ echo $?
+0
+```
+
+`--nonet` makes xmllint refuse network access, so a successful run proves the catalog was used.
+Many XML editors can load an OASIS catalog as well.
+
+## What a DTD cannot check
+
+A file that passes the DTD has the right elements, nesting and attribute names. It can still be
+wrong in ways a DTD cannot express:
+
+- **Value types.** A DTD has no integer, range or color type. Numeric attributes are `NMTOKEN`, so
+  `height="abc"` passes.
+- **The two `Table` elements.** `DataSet/Table` (attribute `name`, text = column list) and
+  `Page/Table` (attribute `uniquename`, `TableCell` children) share a name. A DTD allows one
+  declaration per name, so `Table` is declared as mixed content `(#PCDATA | TableCell)*` with all
+  attributes optional, and either form is accepted in either place.
+- **References and uniqueness.** `uniquename` values must be unique, `font` must name a `Font@id`,
+  `masterbandname` must name a page or band. None of this is checked.
+- **CDATA.** Writers use CDATA sections for text and scripts; a DTD only sees `#PCDATA`.
+- **Line endings.** XML parsers convert every line ending to LF before validation, so no schema
+  language can check that object text uses the ending named by `Version@newline`. Check bytes
+  with a separate tool if it matters.
+
+## Repository layout
+
+```text
+1.3/zenreport.dtd                final schema
+2.0/zenreport.dtd                final schema
+legacy/zenreport.dtd             final schema (1.3 or 2.0)
+3.0/zenreport.dtd                draft schema
+SHA256SUMS                       hashes of the final schemas (append-only)
+samples/<version>/*.zen          synthetic files that must validate
+samples/invalid/<version>/*.zen  synthetic files that must be rejected
+scripts/validate.sh              the check CI runs
+index.html                       landing page served by GitHub Pages
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The whole test suite is one command:
+
+```sh
+sh scripts/validate.sh
+```
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md); planned and declined work is in
+[ROADMAP.md](ROADMAP.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the threat model and how to report a problem privately.
+
+## License
+
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE).

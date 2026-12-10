@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: 1.3 writers always write every script element, even when empty.
+     A file that omits them (as 3.0 does) but still says version 1.3 is not a valid 1.3 file. -->
+<!-- expect: Element reportTemplate content does not follow the DTD -->
+<Zen type="Report">
+    <Version version="1.3" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <java_initialize><![CDATA[]]></java_initialize>
+            <java_bind><![CDATA[]]></java_bind>
+            <Bands/>
+        </Page>
+    </Pages>
+</Zen>

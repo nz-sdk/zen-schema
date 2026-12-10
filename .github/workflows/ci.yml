@@ -1,0 +1,54 @@
+# Validates every sample against its schema: valid samples must pass, samples/invalid must fail
+# with their expected error, final schemas must match SHA256SUMS. The job body is
+# scripts/validate.sh, the same command contributors run locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  # No paths filter on pull_request on purpose: every PR must report the ci-complete status, or a
+  # docs-only PR would leave a required check waiting forever.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    # Pin the libxml2 build with the image rather than whatever the runner image ships.
+    container: debian:trixie-slim
+    steps:
+      - name: install xmllint and git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libxml2-utils git ca-certificates
+          xmllint --version 2>&1 | head -n 1
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: validate samples
+        run: sh scripts/validate.sh
+      - name: final versions are immutable
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: sh scripts/check-immutable.sh "origin/$BASE_REF"
+
+  # The one status to mark as required in branch protection.
+  ci-complete:
+    if: always()
+    needs: [validate]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: check results
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+        run: |
+          echo "validate: $VALIDATE"
+          [ "$VALIDATE" = "success" ]

@@ -1,0 +1,4 @@
+# Default owner for everything in the repository.
+# Entries must be GitHub logins, not display names; an unknown login silently disables the rule.
+# See https://docs.github.com/articles/about-code-owners
+* @nz-sdk/zreport-cs

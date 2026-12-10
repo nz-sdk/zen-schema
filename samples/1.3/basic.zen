@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample: a one-page order list. Not taken from any real form. -->
+<Zen type="Report">
+    <Version version="1.3" guid="" date="2026-01-15" />
+    <reportTemplate>
+        <java_initialize><![CDATA[var total = 0;]]></java_initialize>
+        <java_bind><![CDATA[]]></java_bind>
+    </reportTemplate>
+    <DataSet>
+        <Table name="orders">item,quantity,price</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+        <Font id="2" name="Arial" height="14" width="0" weight="700" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" margin_left="40" margin_top="40" margin_right="40" margin_bottom="40" designerwidth="794" designerlength="1123">
+            <java_initialize><![CDATA[]]></java_initialize>
+            <java_bind><![CDATA[]]></java_bind>
+            <Bands>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="120" objectrectwidth="714" objectrectheight="24" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="20" forcenewpage="0" tablename="orders" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0">
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[total = total + 1;]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </Band>
+            </Bands>
+            <Box uniquename="Box1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="48" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="2" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" round="0">
+                <text><![CDATA[Order list]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+                <java_initialize><![CDATA[]]></java_initialize>
+                <java_bind><![CDATA[]]></java_bind>
+                <java_end_bind><![CDATA[]]></java_end_bind>
+            </Box>
+            <Table uniquename="Table1" table_type="0" fixed_position="1">
+                <TableCell uniquename="TableCell1" mode="1" objectrectleft="40" objectrecttop="120" objectrectwidth="200" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="orders" columnname="item" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" overplusrcleft="0" overplusrctop="0" overplusrcright="0" overplusrcbottom="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                    <java_initialize><![CDATA[]]></java_initialize>
+                    <java_bind><![CDATA[]]></java_bind>
+                    <java_end_bind><![CDATA[]]></java_end_bind>
+                </TableCell>
+            </Table>
+            <Line uniquename="Line1" mode="1" objectrectleft="40" objectrecttop="100" objectrectwidth="714" objectrectheight="1" fixed_position="1" linestyle="1" linewidth="1" linetype="0" linecolor="0">
+                <java_initialize><![CDATA[]]></java_initialize>
+                <java_bind><![CDATA[]]></java_bind>
+                <java_end_bind><![CDATA[]]></java_end_bind>
+            </Line>
+            <Image uniquename="Image1" mode="1" objectrectleft="680" objectrecttop="40" objectrectwidth="74" objectrectheight="48" fixed_position="1" enumfitoptions="1" wheretoread="1" dbtablename="" columnname="" transparentbit="1" transparent_color="0" margin_left="0" margin_top="0" margin_right="0" margin_bottom="0">
+                <java_initialize><![CDATA[]]></java_initialize>
+                <java_bind><![CDATA[]]></java_bind>
+                <java_end_bind><![CDATA[]]></java_end_bind>
+            </Image>
+        </Page>
+    </Pages>
+</Zen>

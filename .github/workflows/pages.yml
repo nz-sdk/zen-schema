@@ -1,0 +1,47 @@
+# Publishes the repository root to GitHub Pages on every push to main, so each schema is served at
+# https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd. Validation runs first; a failing schema
+# or sample is never published. Requires Settings > Pages > Source = "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; never cancel one that is in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: debian:trixie-slim
+    steps:
+      - name: install xmllint
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libxml2-utils
+      - uses: actions/checkout@v7.0.1
+      - name: validate samples
+        run: sh scripts/validate.sh
+      - uses: actions/configure-pages@v6.0.0
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

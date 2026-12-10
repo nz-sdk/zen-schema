@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zen-schema — schemas for .zen form files</title>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+  code, pre { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { background: #f6f8fa; padding: .75rem 1rem; overflow-x: auto; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+  .draft { color: #9a6700; font-weight: 600; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0d1117; color: #e6edf3; }
+    pre { background: #161b22; }
+    th, td { border-color: #30363d; }
+    a { color: #4493f8; }
+    .draft { color: #d29922; }
+  }
+</style>
+</head>
+<body>
+<h1>zen-schema</h1>
+<p>Schemas for <strong>.zen</strong> report form files. Each format version has a fixed URL.
+Source, samples and documentation: <a href="https://github.com/nz-sdk/zen-schema">github.com/nz-sdk/zen-schema</a>.</p>
+
+<table>
+  <thead><tr><th>Version</th><th>Schema</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>3.0</td><td><a href="3.0/zenreport.dtd"><code>https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd</code></a></td><td class="draft">draft — may change until 3.0 is released</td></tr>
+    <tr><td>1.3</td><td><a href="1.3/zenreport.dtd"><code>https://nz-sdk.github.io/zen-schema/1.3/zenreport.dtd</code></a></td><td>final</td></tr>
+    <tr><td>2.0 (older than 1.3)</td><td><a href="2.0/zenreport.dtd"><code>https://nz-sdk.github.io/zen-schema/2.0/zenreport.dtd</code></a></td><td>final</td></tr>
+    <tr><td>1.3 or 2.0</td><td><a href="legacy/zenreport.dtd"><code>https://nz-sdk.github.io/zen-schema/legacy/zenreport.dtd</code></a></td><td>final</td></tr>
+  </tbody>
+</table>
+<p>Final files never change; their hashes are in <a href="SHA256SUMS">SHA256SUMS</a>.</p>
+
+<h2>Reference a schema from a file</h2>
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?&gt;</pre>
+<p>Do not use <code>&lt;!DOCTYPE … SYSTEM …&gt;</code>; it makes every validating parser fetch the URL.</p>
+
+<h2>Validate</h2>
+<pre>xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd form.zen</pre>
+<p>For offline use and what a DTD cannot check, see the
+<a href="https://github.com/nz-sdk/zen-schema#readme">README</a>.</p>
+
+<p><small>Licensed under the <a href="LICENSE">Apache License 2.0</a>.</small></p>
+</body>
+</html>

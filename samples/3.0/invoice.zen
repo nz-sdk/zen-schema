@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: an invoice with a header box, a data band and a table row. Not taken from any real form.
+     newline="crlf": line breaks inside object text and scripts are CR LF (written as CR LF bytes in this file).
+     xmlnewline="lf": line breaks between markup are LF.
+     Script elements with no content are omitted, as 3.0 writers do. -->
+<Zen type="Report">
+    <Version version="3.0" newline="crlf" xmlnewline="lf" guid="" date="2026-12-01" />
+    <reportTemplate>
+        <java_initialize><![CDATA[var count = 0;
+var sum = 0;]]></java_initialize>
+    </reportTemplate>
+    <DataSet>
+        <Table name="lines">item,quantity,price</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+        <Font id="2" name="Arial" height="16" weight="700" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" margin_left="40" margin_top="40" margin_right="40" margin_bottom="40" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="BackGroundBand1" mode="0" objectrectleft="0" objectrecttop="0" objectrectwidth="0" objectrectheight="0" fixed_position="1" bandtype="15" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="160" objectrectwidth="714" objectrectheight="24" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="15" forcenewpage="0" tablename="lines" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0">
+                    <java_bind><![CDATA[count = count + 1;
+if (count > 0 && sum >= 0) {
+    sum = sum + 1;
+}]]></java_bind>
+                </Band>
+            </Bands>
+            <Box uniquename="Box1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="80" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="2" textalign="30" fontspacing="0" fontwidth="100" autotextlf="1" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" linespacing="0" margin_left="0" margin_top="0" margin_right="0" margin_bottom="0" round="0">
+                <text><![CDATA[INVOICE
+<Sample & Co.>]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Box>
+            <Table uniquename="Table1" table_type="0" fixed_position="1">
+                <TableCell uniquename="TableCell1" mode="1" objectrectleft="40" objectrecttop="160" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="lines" columnname="item" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell2" mode="1" objectrectleft="440" objectrecttop="160" objectrectwidth="314" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="32" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="lines" columnname="price" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0]]></formatmask>
+                    <java_bind><![CDATA[ ]]></java_bind>
+                </TableCell>
+            </Table>
+        </Page>
+    </Pages>
+</Zen>

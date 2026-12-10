@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest a schema addition, a new schema language, or a documentation improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Final schema versions (1.3, 2.0, legacy) never change. A request that needs one of them to
+        change is answered with a new version, if at all.
+
+        Already decided against (see [ROADMAP.md](https://github.com/nz-sdk/zen-schema/blob/main/ROADMAP.md)):
+
+        | Not planned | Why |
+        |---|---|
+        | Changing a final schema | Published URLs must stay stable; fixes go into a new version. |
+        | DOCTYPE-based references | Makes every parser fetch the schema; use `xml-model`. |
+        | Real customer forms as samples | Samples are synthetic. |
+        | An XSD | RELAX NG is planned for the checks a DTD cannot do. |
+        | Line-ending checks in the schema | Parsers normalize line endings before validation. |
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to check or build, and what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The schema change or document you would like, with a small synthetic example if it helps.
+      render: xml
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require changing a final schema version.
+          required: false
+        - label: I checked the "What a DTD cannot check" list in the README.
+          required: true

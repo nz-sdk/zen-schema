@@ -1,0 +1,60 @@
+name: Schema bug
+description: A schema rejects a valid .zen file, accepts a broken one, or a published URL serves the wrong content.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The reports we most want: **a real .zen file that a schema rejects**, and **a broken file
+        that a schema accepts** (a check that stays silent is worse than a loud one).
+
+        - **Do not attach customer forms or real data.** Reduce the file to the smallest synthetic
+          example that still shows the problem — usually one element with its attributes.
+        - Remember what a DTD cannot check (value types, references, the two `Table` meanings,
+          line endings) — see the README before reporting those.
+        - Security issues: do not file here — see [SECURITY.md](https://github.com/nz-sdk/zen-schema/blob/main/SECURITY.md).
+  - type: dropdown
+    id: version
+    attributes:
+      label: Schema
+      options:
+        - 3.0 (draft)
+        - "1.3"
+        - "2.0"
+        - legacy (1.3 or 2.0)
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - Rejects a file that the designer or engine reads correctly
+        - Accepts a file that the designer or engine cannot read
+        - Published URL serves different content than the repository
+        - Documentation is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal synthetic .zen file
+      description: The smallest file that reproduces it. No customer data.
+      render: xml
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Validator command and output
+      description: For example `xmllint --noout --dtdvalid 3.0/zenreport.dtd sample.zen` and what it printed.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: writer
+    attributes:
+      label: Which program wrote the original file
+      description: Designer name and version, or another tool.
+    validations:
+      required: false

@@ -1,0 +1,2 @@
+# Sample bytes are part of the test (3.0 samples carry CR LF inside text); never convert them.
+*.zen -text

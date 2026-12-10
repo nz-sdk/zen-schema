@@ -1,0 +1,74 @@
+#!/bin/sh
+# Validate every sample against its schema. CI runs exactly this script.
+#
+#   samples/<version>/*.zen          must validate against <version>/zenreport.dtd
+#                                    (1.3 and 2.0 samples must also validate against legacy/zenreport.dtd)
+#   samples/invalid/<version>/*.zen  must FAIL against <version>/zenreport.dtd, with the message
+#                                    given in the file's "<!-- expect: ... -->" comment
+#   <?xml-model href="..."?>         if present, must point at this repository's URL for <version>
+#   SHA256SUMS                       final schema files must match their recorded hashes
+#
+# Requires xmllint (libxml2). Exits non-zero on the first kind of failure it reports.
+set -u
+cd "$(dirname "$0")/.." || exit 2
+
+BASE_URL="https://nz-sdk.github.io/zen-schema"
+pass=0
+fail=0
+ok() { pass=$((pass + 1)); echo "PASS $*"; }
+ng() { fail=$((fail + 1)); echo "FAIL $*"; }
+
+command -v xmllint >/dev/null 2>&1 || { echo "xmllint not found (install libxml2-utils / libxml2)"; exit 2; }
+
+for dir in samples/*/; do
+  v=$(basename "$dir")
+  [ "$v" = invalid ] && continue
+  [ -f "$v/zenreport.dtd" ] || { ng "$dir has no schema $v/zenreport.dtd"; continue; }
+  found=0
+  for f in "$dir"*.zen; do
+    [ -f "$f" ] || continue
+    found=1
+    dtds="$v/zenreport.dtd"
+    case "$v" in 1.3|2.0) dtds="$dtds legacy/zenreport.dtd" ;; esac
+    for dtd in $dtds; do
+      if out=$(xmllint --noout --nonet --dtdvalid "$dtd" "$f" 2>&1); then
+        ok "valid   $f against $dtd"
+      else
+        ng "valid   $f against $dtd"; echo "$out"
+      fi
+    done
+    href=$(sed -n 's/.*<?xml-model href="\([^"]*\)".*/\1/p' "$f" | head -n 1)
+    if [ -n "$href" ]; then
+      if [ "$href" = "$BASE_URL/$v/zenreport.dtd" ]; then ok "xml-model $f"; else ng "xml-model $f points at $href, expected $BASE_URL/$v/zenreport.dtd"; fi
+    fi
+  done
+  [ "$found" = 1 ] || ng "$dir has no samples"
+done
+
+for f in samples/invalid/*/*.zen; do
+  [ -f "$f" ] || continue
+  v=$(basename "$(dirname "$f")")
+  expect=$(sed -n 's/.*<!-- expect: \(.*\) -->.*/\1/p' "$f" | head -n 1)
+  [ -n "$expect" ] || { ng "invalid $f has no <!-- expect: ... --> comment"; continue; }
+  if out=$(xmllint --noout --nonet --dtdvalid "$v/zenreport.dtd" "$f" 2>&1); then
+    ng "invalid $f was ACCEPTED by $v/zenreport.dtd"
+  elif printf '%s\n' "$out" | grep -qF -- "$expect"; then
+    ok "invalid $f rejected by $v/zenreport.dtd ($expect)"
+  else
+    ng "invalid $f rejected for another reason than: $expect"; echo "$out"
+  fi
+done
+
+# Every schema directory needs at least one valid sample (legacy is covered by the 1.3 and 2.0 samples).
+for dtd in */zenreport.dtd; do
+  v=$(dirname "$dtd")
+  [ "$v" = legacy ] && continue
+  [ -d "samples/$v" ] || ng "$dtd has no samples/$v directory"
+done
+
+if command -v sha256sum >/dev/null 2>&1; then sum="sha256sum"; else sum="shasum -a 256"; fi
+if out=$($sum -c SHA256SUMS 2>&1); then ok "SHA256SUMS ($(grep -c . SHA256SUMS) final files unchanged)"; else ng "SHA256SUMS"; echo "$out"; fi
+
+echo "---"
+echo "passed: $pass  failed: $fail"
+[ "$fail" -eq 0 ]

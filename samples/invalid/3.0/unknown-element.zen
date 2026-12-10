@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: Ellipse is not an element of the format (the round shape is Circle). -->
+<!-- expect: No declaration for element Ellipse -->
+<Zen type="Report">
+    <Version version="3.0" newline="crlf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Ellipse uniquename="Ellipse1"/>
+        </Page>
+    </Pages>
+</Zen>
