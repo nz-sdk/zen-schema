@@ -181,17 +181,24 @@ Zen type="Data"
 ```
 
 - **Every value is a string.** The data XML carries no types; a value is the text of its `Column`.
-  CDATA sections and character references work as anywhere in XML.
+  Character references work as anywhere in XML. Write a value as plain text or as **one** CDATA
+  section: today's engine reads only the first piece of text, so `<Column name="a">a<![CDATA[b]]></Column>`
+  reads as `"a"`, and a comment before the text gives `""`.
 - **Whitespace is part of the value.** `<Column name="b"> </Column>` has the value `" "`, the same
   as `" "` in JSON data ([XML 1.0 §2.10](https://www.w3.org/TR/xml/#sec-white-space)). The schema
   fixes `xml:space="preserve"` on `Column` to say so. An empty `Column` has the empty value.
-- **Names.** The engine skips a `Table` or `Column` whose `name` is empty and trims spaces around a
-  `Column` name.
+- **Names.** The engine skips a `Table` or `Column` whose `name` is empty. It trims spaces around a
+  `Column` name after that check, so `name="  "` is not skipped: it becomes a column named `""`.
 - **One root.** The engine refuses data that is not well-formed, has more than one root element or
   text outside the root, and reports `Data XML : <cause> (line N)`. Data with no rows at all is
-  refused as invalid record data.
-- **Processing instructions go first.** The engine accepts `<?xml-model …?>` only directly after the
-  XML declaration, before any comment or element.
+  refused with a different message: `XML Data : Invalid record data.`
+- **Processing instructions go first.** The engine accepts `<?xml-model …?>` only at the start of the
+  document (after the XML declaration, if there is one), before any comment or element. After a
+  comment it refuses the file: `Data XML : processing instruction allowed only at the start of the document (line N)`.
+- **The schema is stricter than the engine.** Files the DTD rejects may still load: the engine skips
+  a `Column` without `name`, ignores `xml:space`, and reads any element after the first `Table`,
+  `Record` or `Column` as one of those, whatever its name. Write what the DTD accepts; the engine
+  may stop accepting the rest.
 
 Data 1.0 is a draft until the engine reads whitespace-only values as described above
 (nz-sdk/zreport-all#551; today's engine drops them). Then it is frozen like the form schemas.
