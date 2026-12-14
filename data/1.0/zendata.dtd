@@ -1,0 +1,30 @@
+<!-- zendata.dtd : structure of the data XML the zReport engine reads next to a form (<Zen type="Data">).
+     DRAFT: this file may change until the engine reads whitespace-only values as described below
+     (nz-sdk/zreport-all#551). Then data 1.0 is frozen and later changes go to data/1.1.
+     Published at https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd .
+     The data XML has no version of its own; "1.0" is the version of this schema.
+     Usage: xmllint (noout, dtdvalid zendata.dtd) data.xml
+     Tables hold records, records hold columns. Every value is the text of a Column, as a string:
+     the data XML carries no type information.
+     Whitespace is part of a value: <Column name="x"> </Column> has the value " " (XML 1.0 section 2.10,
+     the same as " " in JSON data). xml:space is fixed to "preserve" on Column to say so.
+     The engine skips a Table or Column whose name is empty and trims spaces around a Column name;
+     a DTD cannot reject an empty name. -->
+
+<!ELEMENT Zen (Table+)>
+<!ATTLIST Zen
+  type (Data) #REQUIRED
+>
+
+<!ELEMENT Table (Record*)>
+<!ATTLIST Table
+  name CDATA #REQUIRED
+>
+
+<!ELEMENT Record (Column*)>
+
+<!ELEMENT Column (#PCDATA)>
+<!ATTLIST Column
+  name      CDATA #REQUIRED
+  xml:space (preserve) #FIXED "preserve"
+>

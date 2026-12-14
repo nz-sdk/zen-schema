@@ -22,5 +22,10 @@ versions they touch.
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
 - GitHub Pages site serving every schema at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`.
+- `data/1.0/zendata.dtd` (**draft**): the data XML the engine reads next to a form
+  (`<Zen type="Data">` → `Table@name` → `Record` → `Column@name`). `Column` fixes
+  `xml:space="preserve"`: a whitespace-only value is kept. May change until the engine reads such
+  values (nz-sdk/zreport-all#551); after that data 1.0 is frozen and changes go to data 1.1.
+  Synthetic samples and negative samples under `samples/data/` and `samples/invalid/data/`.
 
 [Unreleased]: https://github.com/nz-sdk/zen-schema/commits/main

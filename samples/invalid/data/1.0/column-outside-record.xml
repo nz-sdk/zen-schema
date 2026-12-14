@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a Column belongs inside a Record, not directly inside a Table. -->
+<!-- expect: Element Table content does not follow the DTD -->
+<Zen type="Data"><Table name="S1"><Column name="a">1</Column></Table></Zen>

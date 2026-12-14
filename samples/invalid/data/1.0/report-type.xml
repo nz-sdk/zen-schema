@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a data XML root has type="Data"; type="Report" is a form. -->
+<!-- expect: Value "Report" for attribute type of Zen is not among the enumerated set -->
+<Zen type="Report"><Table name="S1"><Record><Column name="a">1</Column></Record></Table></Zen>

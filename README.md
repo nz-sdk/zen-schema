@@ -3,8 +3,9 @@
 [![CI](https://github.com/nz-sdk/zen-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/nz-sdk/zen-schema/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Schemas for **.zen** form files, the report templates of zReport. Each format version has its own
-DTD at a fixed URL, so XML editors and tools can check the structure of a form file.
+Schemas for **.zen** form files, the report templates of zReport, and for the **data XML** the
+engine fills them with. Each format version has its own DTD at a fixed URL, so XML editors and
+tools can check the structure of a form or data file.
 
 - [What a .zen file is](#what-a-zen-file-is)
 - [Versions](#versions)
@@ -12,6 +13,7 @@ DTD at a fixed URL, so XML editors and tools can check the structure of a form f
 - [Validating with xmllint](#validating-with-xmllint)
 - [Offline and closed networks](#offline-and-closed-networks)
 - [What a DTD cannot check](#what-a-dtd-cannot-check)
+- [Data XML](#data-xml)
 - [Repository layout](#repository-layout)
 - [Contributing](#contributing) · [Security](#security) · [License](#license)
 
@@ -149,6 +151,60 @@ wrong in ways a DTD cannot express:
   language can check that object text uses the ending named by `Version@newline`. Check bytes
   with a separate tool if it matters.
 
+## Data XML
+
+The engine takes a report's data separately from the form, as JSON or as XML. The data XML has
+its own schema:
+
+| Version | Schema URL | Status |
+|---|---|---|
+| data 1.0 | `https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd` | **draft** |
+
+```text
+Zen type="Data"
+└── Table name="…"            one per data set (DataSet/Table@name in the form)
+    └── Record                one per row
+        └── Column name="…"   text = the value
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd" type="application/xml-dtd"?>
+<Zen type="Data">
+    <Table name="S1">
+        <Record>
+            <Column name="a">1</Column>
+            <Column name="b"> </Column>
+        </Record>
+    </Table>
+</Zen>
+```
+
+- **Every value is a string.** The data XML carries no types; a value is the text of its `Column`.
+  CDATA sections and character references work as anywhere in XML.
+- **Whitespace is part of the value.** `<Column name="b"> </Column>` has the value `" "`, the same
+  as `" "` in JSON data ([XML 1.0 §2.10](https://www.w3.org/TR/xml/#sec-white-space)). The schema
+  fixes `xml:space="preserve"` on `Column` to say so. An empty `Column` has the empty value.
+- **Names.** The engine skips a `Table` or `Column` whose `name` is empty and trims spaces around a
+  `Column` name.
+- **One root.** The engine refuses data that is not well-formed, has more than one root element or
+  text outside the root, and reports `Data XML : <cause> (line N)`. Data with no rows at all is
+  refused as invalid record data.
+- **Processing instructions go first.** The engine accepts `<?xml-model …?>` only directly after the
+  XML declaration, before any comment or element.
+
+Data 1.0 is a draft until the engine reads whitespace-only values as described above
+(nz-sdk/zreport-all#551; today's engine drops them). Then it is frozen like the form schemas.
+
+Validate a data file the same way as a form:
+
+```sh
+xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd data.xml
+```
+
+The DTD cannot check that names are non-empty or unique within a record, that a `Table` name
+matches a data set of the form, or that at least one table has a record.
+
 ## Repository layout
 
 ```text
@@ -156,9 +212,12 @@ wrong in ways a DTD cannot express:
 2.0/zenreport.dtd                final schema
 legacy/zenreport.dtd             final schema (1.3 or 2.0)
 3.0/zenreport.dtd                draft schema
+data/1.0/zendata.dtd             draft schema for data XML
 SHA256SUMS                       hashes of the final schemas (append-only)
 samples/<version>/*.zen          synthetic files that must validate
 samples/invalid/<version>/*.zen  synthetic files that must be rejected
+samples/data/<version>/*.xml     synthetic data XML that must validate
+samples/invalid/data/<version>/*.xml  synthetic data XML that must be rejected
 scripts/validate.sh              the check CI runs
 index.html                       landing page served by GitHub Pages
 ```

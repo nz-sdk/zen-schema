@@ -9,8 +9,10 @@ exist to keep published URLs trustworthy.
 |---|---|
 | `<version>/zenreport.dtd` | The schema for one format version, served at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`. |
 | `legacy/zenreport.dtd` | Accepts 1.3 and 2.0 files. |
+| `data/<version>/zendata.dtd` | The schema for the engine's data XML (`<Zen type="Data">`). |
 | `samples/<version>/*.zen` | Synthetic files that must validate. |
 | `samples/invalid/<version>/*.zen` | Synthetic files that must be rejected, each with an `<!-- expect: … -->` comment naming the expected error. |
+| `samples/data/<version>/*.xml`, `samples/invalid/data/<version>/*.xml` | The same two kinds of sample for data XML. |
 | `SHA256SUMS` | Hashes of the final schema files. Append-only. |
 | `scripts/validate.sh` | The whole test suite. CI runs exactly this. |
 | `scripts/check-immutable.sh` | Checks that `SHA256SUMS` only grew. CI runs it on pull requests. |
@@ -22,7 +24,7 @@ exist to keep published URLs trustworthy.
    final. A correction goes into a new version directory (for example `3.1/`) and is announced in
    `CHANGELOG.md`. CI rejects edits to final files and to existing `SHA256SUMS` lines.
 2. **A draft is labeled as a draft** — in its header comment, in `README.md`, in `index.html` and
-   in `CHANGELOG.md`. Today only 3.0 is a draft.
+   in `CHANGELOG.md`. Today 3.0 and data 1.0 are drafts.
 3. **Freezing a draft** means: add its files to `SHA256SUMS`, drop the DRAFT wording everywhere,
    and record the freeze in `CHANGELOG.md`, all in one pull request.
 4. **Samples are synthetic.** Never add a real customer form or any data from one. Write the

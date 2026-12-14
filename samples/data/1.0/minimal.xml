@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: the smallest data XML, one table with one record of one column. -->
+<Zen type="Data"><Table name="S1"><Record><Column name="a">1</Column></Record></Table></Zen>
