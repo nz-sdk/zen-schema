@@ -158,7 +158,7 @@ its own schema:
 
 | Version | Schema URL | Status |
 |---|---|---|
-| data 1.0 | `https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd` | **draft** |
+| data 1.0 | `https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd` | final |
 
 ```text
 Zen type="Data"
@@ -200,8 +200,10 @@ Zen type="Data"
   `Record` or `Column` as one of those, whatever its name. Write what the DTD accepts; the engine
   may stop accepting the rest.
 
-Data 1.0 is a draft until the engine reads whitespace-only values as described above
-(nz-sdk/zreport-all#551; today's engine drops them). Then it is frozen like the form schemas.
+Data 1.0 is final: like the final form schemas, its file never changes and is listed in
+[`SHA256SUMS`](SHA256SUMS). The engine keeps whitespace-only values since nz-sdk/zreport-all#551.
+The engine notes above describe the engine, not the schema; they are updated here when the engine
+changes.
 
 Validate a data file the same way as a form:
 
@@ -219,7 +221,7 @@ matches a data set of the form, or that at least one table has a record.
 2.0/zenreport.dtd                final schema
 legacy/zenreport.dtd             final schema (1.3 or 2.0)
 3.0/zenreport.dtd                draft schema
-data/1.0/zendata.dtd             draft schema for data XML
+data/1.0/zendata.dtd             final schema for data XML
 SHA256SUMS                       hashes of the final schemas (append-only)
 samples/<version>/*.zen          synthetic files that must validate
 samples/invalid/<version>/*.zen  synthetic files that must be rejected
