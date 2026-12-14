@@ -181,9 +181,10 @@ Zen type="Data"
 ```
 
 - **Every value is a string.** The data XML carries no types; a value is the text of its `Column`.
-  Character references work as anywhere in XML. Write a value as plain text or as **one** CDATA
-  section: today's engine reads only the first piece of text, so `<Column name="a">a<![CDATA[b]]></Column>`
-  reads as `"a"`, and a comment before the text gives `""`.
+  It is all the text inside the `Column`: text and CDATA sections joined in order, comments left
+  out (like the DOM's `textContent`). `<Column name="a">1<!--memo-->2</Column>` reads as `"12"`,
+  `<Column name="a">x<![CDATA[&]]>y</Column>` as `"x&y"`. Line breaks inside CDATA are kept as
+  written. Character references work as anywhere in XML.
 - **Whitespace is part of the value.** `<Column name="b"> </Column>` has the value `" "`, the same
   as `" "` in JSON data ([XML 1.0 §2.10](https://www.w3.org/TR/xml/#sec-white-space)). The schema
   fixes `xml:space="preserve"` on `Column` to say so. An empty `Column` has the empty value.
@@ -196,9 +197,9 @@ Zen type="Data"
   document (after the XML declaration, if there is one), before any comment or element. After a
   comment it refuses the file: `Data XML : processing instruction allowed only at the start of the document (line N)`.
 - **The schema is stricter than the engine.** Files the DTD rejects may still load: the engine skips
-  a `Column` without `name`, ignores `xml:space`, and reads any element after the first `Table`,
-  `Record` or `Column` as one of those, whatever its name. Write what the DTD accepts; the engine
-  may stop accepting the rest.
+  a `Column` without `name`, ignores `xml:space`, and skips any element under `Zen`, `Table` or
+  `Record` that is not `Table`, `Record` or `Column` respectively, wherever it stands. Write what
+  the DTD accepts: the engine is to refuse files that do not match it (nz-sdk/zreport-all#606).
 
 Data 1.0 is final: like the final form schemas, its file never changes and is listed in
 [`SHA256SUMS`](SHA256SUMS). The engine keeps whitespace-only values since nz-sdk/zreport-all#551.
