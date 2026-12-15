@@ -9,8 +9,10 @@ exist to keep published URLs trustworthy.
 |---|---|
 | `<version>/zenreport.dtd` | The schema for one format version, served at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`. |
 | `legacy/zenreport.dtd` | Accepts 1.3 and 2.0 files. |
+| `data/<version>/zendata.dtd` | The schema for the engine's data XML (`<Zen type="Data">`). |
 | `samples/<version>/*.zen` | Synthetic files that must validate. |
 | `samples/invalid/<version>/*.zen` | Synthetic files that must be rejected, each with an `<!-- expect: … -->` comment naming the expected error. |
+| `samples/data/<version>/*.xml`, `samples/invalid/data/<version>/*.xml` | The same two kinds of sample for data XML. |
 | `SHA256SUMS` | Hashes of the final schema files. Append-only. |
 | `scripts/validate.sh` | The whole test suite. CI runs exactly this. |
 | `scripts/check-immutable.sh` | Checks that `SHA256SUMS` only grew. CI runs it on pull requests. |

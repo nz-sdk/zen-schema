@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: every Column names the column it fills. -->
+<!-- expect: Element Column does not carry attribute name -->
+<Zen type="Data"><Table name="S1"><Record><Column>1</Column></Record></Table></Zen>

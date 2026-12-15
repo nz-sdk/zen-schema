@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: whitespace in a value is always kept; xml:space="default" cannot turn that off. -->
+<!-- expect: Value "default" for attribute -->
+<Zen type="Data"><Table name="S1"><Record><Column name="a" xml:space="default"> </Column></Record></Table></Zen>

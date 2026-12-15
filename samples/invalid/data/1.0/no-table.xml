@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: data without a Table has no rows, and the engine refuses it ("Invalid record data."). -->
+<!-- expect: Element Zen content does not follow the DTD -->
+<Zen type="Data"/>
