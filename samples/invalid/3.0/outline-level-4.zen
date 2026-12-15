@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a PDF bookmark level is 1, 2 or 3. -->
+<!-- expect: Value "4" for attribute outlinelevel of Image is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Image uniquename="Image1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="74" objectrectheight="48" fixed_position="1" enumfitoptions="1" wheretoread="1" dbtablename="" columnname="" transparentbit="1" transparent_color="0" outlinelevel="4" outlinetitle="Logo"/>
+        </Page>
+    </Pages>
+</Zen>
