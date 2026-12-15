@@ -18,6 +18,11 @@ versions they touch.
 - `3.0/zenreport.dtd` (**draft**): files with `<Version version="3.0">`. Adds `Version@newline`
   (required) and `Version@xmlnewline` (optional); script elements are optional. May change until
   the designer that writes 3.0 is released; after that 3.0 is frozen and changes go to 3.1.
+- 3.0 (**draft**): object links and PDF bookmarks on `TableCell`, `Box`, `Circle` and `Image`
+  (#5). Four optional attributes: `linkurl` (a fixed link target), `linkcolumn` (a data column that
+  holds the target per record; wins over `linkurl`), `outlinelevel` (`1`, `2` or `3`) and
+  `outlinetitle` (the bookmark title; empty means the object's printed text). Approval-box cells
+  are `TableCell` elements and take them too. 1.3, 2.0 and legacy are final and do not change.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

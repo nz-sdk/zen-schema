@@ -149,6 +149,9 @@ wrong in ways a DTD cannot express:
 - **References and uniqueness.** `uniquename` values must be unique, `font` must name a `Font@id`,
   `masterbandname` must name a page or band. None of this is checked.
 - **CDATA.** Writers use CDATA sections for text and scripts; a DTD only sees `#PCDATA`.
+- **Links and bookmarks (3.0).** `linkurl` must be an http or https URL, `linkcolumn` must name a
+  column of the bound data set, and an `Image` (or an image cell, `Imagetype="1"`) with
+  `outlinelevel` needs an `outlinetitle` because it prints no text. The designer checks these.
 - **Line endings.** XML parsers convert every line ending to LF before validation, so no schema
   language can check that object text uses the ending named by `Version@newline`. Check bytes
   with a separate tool if it matters.
