@@ -1,0 +1,1 @@
+{ "layout": "v2", "maxpage": 1, "maxtempfile": 1, "issign": false, "uniquefilename": "x", "largepages": false, "page": [ { "name": "Page1", "no": 1, "id": 9, "orientation": 1, "type": 0, "width": 794, "height": 1123, "l": 38, "t": 38, "r": 38, "b": 38, "styles": [], "object": [] } ] }

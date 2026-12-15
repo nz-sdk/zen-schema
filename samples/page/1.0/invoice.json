@@ -24,7 +24,7 @@
         { "obj": 3, "l": 640, "t": 60, "w": 80, "h": 80, "type": 1, "width": 1, "color": 255, "bkcolor": 16777215, "trans": false, "align": true },
         { "obj": 6, "l": 38, "t": 160, "r": 398, "b": 190, "bkcolor": 15132390, "trans": true, "type": [0, 0, 0, 0], "width": [1, 1, 1, 1], "color": [0, 0, 0, 0] },
         { "obj": 10, "type": 7, "font": 2, "text": "Toner <black> & drum", "l": 40, "t": 162, "w": 356, "h": 26, "autolf": true, "align": 24, "color": 0, "width": 100, "spac": 0, "lspac": 100 },
-        { "obj": 4, "l": 600, "t": 980, "w": 120, "h": 60, "center": true, "fitopt": true, "trans": false, "color": 16777215, "src": "logo.png" }
+        { "obj": 4, "l": 600, "t": 980, "w": 120, "h": 60, "center": true, "fitopt": true, "trans": false, "color": 16777215, "src": "logo.png", "name": "Logo", "column": "S1.logo" }
       ],
       "fonts": [
         { "key": 1, "name": "Arial", "height": -24, "weight": 700, "italic": false, "under": false, "strike": false },

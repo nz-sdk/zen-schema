@@ -4,17 +4,22 @@
     python3 -I scripts/jsonschema-check.py SCHEMA FILE       check FILE against SCHEMA
 
 Exit 0 when valid, 1 when not (every error is printed, nested oneOf errors included), 2 on usage
-or load errors. Requires python3-jsonschema 4.x. No network access: $ref is resolved inside SCHEMA.
+or load errors. Requires python3-jsonschema 4.18 or later. No network access: a $ref to another
+file resolves only to a *.schema.json file of this repository, found by its $id.
 """
 import json
+import pathlib
 import sys
 
 try:
     from jsonschema import Draft202012Validator
     from jsonschema.exceptions import SchemaError
+    from referencing import Registry, Resource
 except ImportError:
-    print("python jsonschema not found (install python3-jsonschema)")
+    print("python jsonschema 4.18+ not found (install python3-jsonschema)")
     sys.exit(2)
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def load(path):
@@ -24,6 +29,16 @@ def load(path):
     except (OSError, ValueError) as e:
         print(f"{path}: {e}")
         sys.exit(2)
+
+
+def registry():
+    """Every *.schema.json in the repository, keyed by its $id. Nothing is fetched."""
+    resources = []
+    for path in sorted(ROOT.glob("**/*.schema.json")):
+        contents = load(path)
+        if isinstance(contents, dict) and "$id" in contents:
+            resources.append((contents["$id"], Resource.from_contents(contents)))
+    return Registry().with_resources(resources)
 
 
 def walk(errors, depth=0):
@@ -45,7 +60,8 @@ def main(argv):
         return 1
     if len(argv) == 2:
         return 0
-    errors = sorted(Draft202012Validator(schema).iter_errors(load(argv[2])), key=lambda e: list(e.absolute_path))
+    validator = Draft202012Validator(schema, registry=registry())
+    errors = sorted(validator.iter_errors(load(argv[2])), key=lambda e: list(e.absolute_path))
     walk(errors)
     return 1 if errors else 0
 

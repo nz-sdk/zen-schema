@@ -136,7 +136,9 @@
         "fitopt": { "type": "boolean", "description": "Stretch or shrink the image to the cell" },
         "trans": { "type": "boolean", "description": "Whether a transparent colour is used" },
         "color": { "$ref": "#/$defs/color", "description": "Transparent colour" },
-        "src": { "type": "string", "description": "Image source: the same value as a src in the page's image[]" }
+        "src": { "type": "string", "description": "Image source: the same value as a src in the page's image[]" },
+        "name": { "type": "string", "description": "The form object's uniquename (nz-sdk/zreport-all#825, feature imageNames). Left out when empty" },
+        "column": { "type": "string", "description": "Data link <table>.<column> (#825). Only for an image read from the data, when the column has a name" }
       }
     },
 

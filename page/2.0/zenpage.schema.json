@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json",
+  "title": "zReport engine page output (page JSON) 2.0, layout v2 — DRAFT",
+  "description": "Layout v2 of the engine's page output (nz-sdk/zreport-all#221, #826). It carries the same information as page 1.0, but objects are positional arrays without keys, and the fields other than coordinates (line, colour, font, alignment …) are written once per page in a styles table. An image source (src) appears once per page in the page's image list, and image objects point at its index. The styles table and the image list are per page, so each page stands alone. The output head has layout \"v2\". The engine encodes it as JSON or mpack; this schema applies to the decoded tree. The bundle head, page head, fonts, links, outline and adjustment are the same as in page 1.0 and are referenced from it. Coordinates are 96 DPI pixels; colours are COLORREF integers (0x00BBGGRR).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layout", "maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
+  "properties": {
+    "layout": { "const": "v2", "description": "The page output layout. Chosen with SetOutputFormat({ format, layout: 'v2' }), where format is the encoding (json, json-bytes, mpack). A reader checks GetEngineInfo().features.layouts and asks for v1 when it does not know a layout" },
+    "maxpage": { "type": "integer", "minimum": 0, "description": "Number of pages in the whole document (as in 1.0)" },
+    "maxtempfile": { "type": "integer", "minimum": 0, "description": "Number of bundles = ceil(maxpage / 100) (as in 1.0)" },
+    "issign": { "type": "boolean", "description": "Whether the form has a sign-off box (as in 1.0)" },
+    "uniquefilename": { "type": "string", "description": "The MakeJSON name or a GUID (as in 1.0)" },
+    "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (as in 1.0)" },
+    "page": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/page" } },
+    "adjustment": { "$ref": "../1.0/zenpage.schema.json#/properties/adjustment", "description": "As in 1.0 (MakeJSON(…, true) only)" }
+  },
+  "$defs": {
+    "px": { "type": "integer", "description": "96 DPI pixels" },
+    "color": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "COLORREF 0x00BBGGRR" },
+    "lineType": { "type": "integer", "description": "Line style: 0 solid, 1 dash, 2 dot, 3 dash-dot, 4 dash-dot-dot" },
+
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "no", "id", "orientation", "type", "width", "height", "l", "t", "r", "b", "styles", "object", "image"],
+      "properties": {
+        "name": { "type": "string" },
+        "no": { "type": "integer", "minimum": 1 },
+        "id": { "type": "integer" },
+        "orientation": { "type": "integer" },
+        "type": { "type": "integer" },
+        "width": { "$ref": "#/$defs/px" },
+        "height": { "$ref": "#/$defs/px" },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "r": { "$ref": "#/$defs/px" },
+        "b": { "$ref": "#/$defs/px" },
+        "styles": { "type": "array", "items": { "$ref": "#/$defs/style" }, "description": "This page's styles table. Each combination appears once, in order of first use. The first item of an object is an index into this array (from 0)" },
+        "object": { "type": "array", "items": { "$ref": "#/$defs/object" }, "description": "What to draw, in drawing order (the same order and count as 1.0's object[]). Each item is [style index, …coordinates(, text | image index)]. The kind of the style it points at (the style's first item) decides the shape of the coordinates. JSON Schema cannot express this cross-check or that indexes are in range; a separate tool checks them" },
+        "fonts": { "$ref": "../1.0/zenpage.schema.json#/$defs/page/properties/fonts" },
+        "image": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["src"],
+            "properties": {
+              "src": { "type": "string", "description": "Image source (data: URL, path or URL). The renderer loads it in advance" }
+            }
+          },
+          "description": "This page's image list. Each src appears once, in order of first use by an image object. The i of an image object [s, l, t, w, h, i] is an index into this array (from 0). In 1.0, image has one entry per image object, duplicates included, so converting back to 1.0 expands the src values again in image object order"
+        },
+        "links": { "$ref": "../1.0/zenpage.schema.json#/$defs/page/properties/links" },
+        "outline": { "$ref": "../1.0/zenpage.schema.json#/$defs/page/properties/outline" }
+      }
+    },
+
+    "style": {
+      "description": "The fields other than coordinates. The first item is the object kind (1.0's obj); the rest follow a fixed order per kind. New fields are appended at the end, with a new layout version",
+      "type": "array",
+      "oneOf": [
+        { "$ref": "#/$defs/lineStyle" },
+        { "$ref": "#/$defs/boxStyle" },
+        { "$ref": "#/$defs/circleStyle" },
+        { "$ref": "#/$defs/imageStyle" },
+        { "$ref": "#/$defs/cellStyle" },
+        { "$ref": "#/$defs/textStyle" }
+      ]
+    },
+
+    "lineStyle": {
+      "title": "Line style [1, type, width, color]",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        { "const": 1 },
+        { "$ref": "#/$defs/lineType" },
+        { "type": "integer", "description": "Width" },
+        { "$ref": "#/$defs/color", "description": "Line colour" }
+      ]
+    },
+
+    "boxStyle": {
+      "title": "Box style [2, type, width, round, color, bkcolor, trans, align]",
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "prefixItems": [
+        { "const": 2 },
+        { "$ref": "#/$defs/lineType", "description": "Border line style" },
+        { "type": "integer", "description": "Border width (0 = none)" },
+        { "type": "integer", "description": "Corner rounding (0 = square)" },
+        { "$ref": "#/$defs/color", "description": "Border colour" },
+        { "$ref": "#/$defs/color", "description": "Fill colour" },
+        { "type": "boolean", "description": "Whether to fill" },
+        { "type": "boolean", "description": "Whether the border is drawn inside" }
+      ]
+    },
+
+    "circleStyle": {
+      "title": "Circle style [3, type, width, color, bkcolor, trans, align]",
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        { "const": 3 },
+        { "$ref": "#/$defs/lineType" },
+        { "type": "integer" },
+        { "$ref": "#/$defs/color" },
+        { "$ref": "#/$defs/color" },
+        { "type": "boolean" },
+        { "type": "boolean" }
+      ]
+    },
+
+    "imageStyle": {
+      "title": "Image style [4, center, fitopt, trans, color]",
+      "description": "src is not part of the style: when every record has a different picture, the styles would grow with the number of pictures. Pictures go in the page's image[], and objects carry their index",
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        { "const": 4 },
+        { "type": "boolean", "description": "Centre" },
+        { "type": "boolean", "description": "Fit to the cell" },
+        { "type": "boolean", "description": "Use a transparent colour" },
+        { "$ref": "#/$defs/color", "description": "Transparent colour" }
+      ]
+    },
+
+    "cellStyle": {
+      "title": "Table cell style [6, bkcolor, trans, type[4], width[4], color[4]]",
+      "description": "Side order: top, right, bottom, left",
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        { "const": 6 },
+        { "$ref": "#/$defs/color", "description": "Background colour" },
+        { "type": "boolean", "description": "Whether to paint the background" },
+        { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/lineType" } },
+        { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+        { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/color" } }
+      ]
+    },
+
+    "textStyle": {
+      "title": "Text style [10, type, font, align, color, width, spac, lspac, autolf]",
+      "description": "Sign-off box text has no lspac or autolf in 1.0, so they are null here (converting back to 1.0 leaves the keys out)",
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "prefixItems": [
+        { "const": 10 },
+        { "type": "integer", "minimum": 0, "maximum": 7, "description": "Drawing mode (0 normal … 7 multi-line)" },
+        { "type": "integer", "description": "Font: a fonts[].key" },
+        { "type": "integer", "minimum": 0, "description": "Alignment bits (Windows TA_*)" },
+        { "$ref": "#/$defs/color", "description": "Text colour" },
+        { "type": "integer", "description": "Character width in %" },
+        { "type": "integer", "description": "Letter spacing" },
+        { "type": ["integer", "null"], "description": "Line spacing in % (null for sign-off box text)" },
+        { "type": ["boolean", "null"], "description": "Automatic line wrap (null for sign-off box text)" }
+      ]
+    },
+
+    "object": {
+      "description": "[style index, …coordinates(, text | image index)]. Shape by style kind: line [s, x1, y1, x2, y2] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h], image [s, l, t, w, h, i, name?, column?], text [s, l, t, w, h, text]",
+      "oneOf": [
+        {
+          "title": "Shape [s, a, b, c, d]",
+          "description": "Line [s, x1, y1, x2, y2] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h]",
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0, "description": "styles[] index" },
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number" }
+          ]
+        },
+        {
+          "title": "Image [s, l, t, w, h, i, name?, column?]",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 8,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0, "description": "styles[] index" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "type": "integer", "minimum": 0, "description": "Index into the page's image[]" },
+            { "type": "string", "description": "The form object's uniquename (#825). Left out when there is none (an empty string when column follows)" },
+            { "type": "string", "description": "Data link <table>.<column> (#825). Left out when there is none" }
+          ],
+          "items": false
+        },
+        {
+          "title": "Text [s, l, t, w, h, text]",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0, "description": "styles[] index" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "type": "string", "description": "Text to print" }
+          ]
+        }
+      ]
+    }
+  }
+}

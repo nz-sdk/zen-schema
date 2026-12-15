@@ -1,0 +1,26 @@
+{
+  "layout": "v2",
+  "maxpage": 0,
+  "maxtempfile": 0,
+  "issign": false,
+  "uniquefilename": "",
+  "largepages": false,
+  "page": [
+    {
+      "name": "",
+      "no": 1,
+      "id": 9,
+      "orientation": 1,
+      "type": 0,
+      "width": 794,
+      "height": 1123,
+      "l": 26,
+      "t": 26,
+      "r": 26,
+      "b": 26,
+      "styles": [],
+      "object": [],
+      "image": []
+    }
+  ]
+}

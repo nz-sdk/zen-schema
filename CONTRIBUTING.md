@@ -27,7 +27,7 @@ exist to keep published URLs trustworthy.
    final. A correction goes into a new version directory (for example `3.1/`) and is announced in
    `CHANGELOG.md`. CI rejects edits to final files and to existing `SHA256SUMS` lines.
 2. **A draft is labeled as a draft** — in its header comment, in `README.md`, in `index.html` and
-   in `CHANGELOG.md` (a JSON Schema says it in its `title`). Today 3.0 and page 1.0 are drafts.
+   in `CHANGELOG.md` (a JSON Schema says it in its `title`). Today 3.0, page 1.0 and page 2.0 are drafts.
 3. **Freezing a draft** means: add its files to `SHA256SUMS`, drop the DRAFT wording everywhere,
    and record the freeze in `CHANGELOG.md`, all in one pull request.
 4. **Samples are synthetic.** Never add a real customer form or any data from one. Write the
