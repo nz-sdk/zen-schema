@@ -30,6 +30,11 @@ versions they touch.
   (page JSON), written against engine `3.0.0+dev.fbcf12f`. Synthetic samples, negative samples
   with `.expect` files, and `scripts/jsonschema-check.py`; `validate.sh` now also needs
   `python3-jsonschema`.
+  Image objects may carry `name` and `column` (nz-sdk/zreport-all#825).
+- `page/2.0/zenpage.schema.json` (**draft**): the engine's page output in layout v2
+  (nz-sdk/zreport-all#221, #826): positional arrays, a per-page style table and numbered images.
+  Refers to page 1.0 for the shared parts; `scripts/jsonschema-check.py` resolves such `$ref`s
+  to this repository's files.
 - GitHub Pages site serving every schema at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`.
 - `data/1.0/zendata.dtd` (final): the data XML the engine reads next to a form
   (`<Zen type="Data">` → `Table@name` → `Record` → `Column@name`). `Column` fixes

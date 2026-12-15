@@ -224,17 +224,36 @@ matches a data set of the form, or that at least one table has a record.
 
 The engine returns rendered pages as JSON from `GetPageJSON(i)`, `GetPageRangeJSON` and
 `MakeJSON`. One call returns one bundle of at most 100 pages; each page lists the objects to draw
-in drawing order. The `json`, `json-bytes` and `mpack` encodings carry the same tree.
+in drawing order. The engine has two layouts of this tree, picked with
+`SetOutputFormat({ format, layout: 'v1' | 'v2' })`; v1 is the default. The encoding (`json`,
+`json-bytes` or `mpack`) does not change the tree: the schemas apply to the decoded tree.
 
 | Version | Schema URL | Status | Notes |
 |---|---|---|---|
-| page 1.0 | `https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json` | **draft** | JSON Schema 2020-12. Written against engine `3.0.0+dev.fbcf12f`; key names follow `PageKey` in `engine/BasicLib/PageWriter.h`. |
+| page 1.0 | `https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json` | **draft** | Layout v1, the engine's current output. Written against engine `3.0.0+dev.fbcf12f`; key names follow `PageKey` in `engine/BasicLib/PageWriter.h`. |
+| page 2.0 | `https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json` | **draft** | Layout v2, in progress in the engine (nz-sdk/zreport-all#221, #826). Same information as 1.0 in positional arrays with a per-page style table. |
+
+Both are JSON Schema 2020-12. This repository is where the engine's page JSON schemas are kept.
+
+Layout v1 (page 1.0):
 
 ```text
 { maxpage, maxtempfile, issign, uniquefilename, largepages,
   page: [ { name, no, id, orientation, type, width, height, l, t, r, b,
             object: [ { obj, … } ],          obj: 1 line, 2 box, 3 circle, 4 image, 6 cell, 10 text
             fonts, image, links?, outline? } ],
+  adjustment? }
+```
+
+Layout v2 (page 2.0):
+
+```text
+{ layout: "v2", maxpage, maxtempfile, issign, uniquefilename, largepages,
+  page: [ { name, no, id, orientation, type, width, height, l, t, r, b,
+            styles: [ [kind, …fields] ],     kind = 1.0's obj; one entry per distinct combination
+            object: [ [style, …coordinates(, text | image index)] ],
+            image: [ { src } ],              each src once per page
+            fonts, links?, outline? } ],
   adjustment? }
 ```
 
@@ -246,14 +265,23 @@ in drawing order. The `json`, `json-bytes` and `mpack` encodings carry the same 
   cell borders (6), boxes (2) and text (10).
 - The same key can mean different things in different objects (`type`, `width`, `color`, `align`,
   `trans`). The schema describes each one per object.
+- Image objects can carry `name` (the form object's uniquename) and `column` (the data link
+  `<table>.<column>`), nz-sdk/zreport-all#825: keys in 1.0, the last two items in 2.0.
+- In 2.0, the shape of an object must match the kind of the style it points at, and style and
+  image indexes must be in range. JSON Schema cannot express these checks; the engine CI does.
+- page 2.0 takes the bundle head's `adjustment` and the page's `fonts`, `links` and `outline` from
+  page 1.0 by `$ref`, so a validator needs both files. `scripts/jsonschema-check.py` finds them in
+  this repository and fetches nothing.
 
-**page 1.0 is a draft** until the engine session confirms it against a release build. Until then
-the schema may change.
+**page 1.0 and 2.0 are drafts.** 1.0 stays a draft until the engine session confirms it against a
+release build, and 2.0 until layout v2 is released. Until then they may change. 2.0 refers to 1.0,
+so 1.0 is frozen first.
 
 Validate a file with any JSON Schema 2020-12 validator, for example:
 
 ```sh
 python3 -I scripts/jsonschema-check.py page/1.0/zenpage.schema.json page.json
+python3 -I scripts/jsonschema-check.py page/2.0/zenpage.schema.json page-v2.json
 ```
 
 ## Repository layout
@@ -269,9 +297,10 @@ samples/<version>/*.zen          synthetic files that must validate
 samples/invalid/<version>/*.zen  synthetic files that must be rejected
 samples/data/<version>/*.xml     synthetic data XML that must validate
 samples/invalid/data/<version>/*.xml  synthetic data XML that must be rejected
-page/1.0/zenpage.schema.json     draft JSON Schema for the engine's page JSON
-samples/page/1.0/*.json          synthetic page JSON that must validate
-samples/invalid/page/1.0/*.json  synthetic page JSON that must be rejected (.expect: expected error)
+page/1.0/zenpage.schema.json     draft JSON Schema for the engine's page JSON, layout v1
+page/2.0/zenpage.schema.json     draft JSON Schema for the engine's page JSON, layout v2
+samples/page/<v>/*.json          synthetic page JSON that must validate
+samples/invalid/page/<v>/*.json  synthetic page JSON that must be rejected (.expect: expected error)
 scripts/validate.sh              the check CI runs
 scripts/jsonschema-check.py      JSON Schema checker used by validate.sh
 index.html                       landing page served by GitHub Pages

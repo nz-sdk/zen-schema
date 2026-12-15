@@ -1,0 +1,63 @@
+{
+  "layout": "v2",
+  "maxpage": 1,
+  "maxtempfile": 1,
+  "issign": true,
+  "uniquefilename": "invoice-sample",
+  "largepages": false,
+  "page": [
+    {
+      "name": "Page1",
+      "no": 1,
+      "id": 9,
+      "orientation": 1,
+      "type": 0,
+      "width": 794,
+      "height": 1123,
+      "l": 38,
+      "t": 38,
+      "r": 38,
+      "b": 38,
+      "styles": [
+        [2, 0, 0, 0, 0, 16777215, true, true],
+        [10, 0, 1, 30, 0, 100, 0, 100, false],
+        [1, 0, 1, 0],
+        [3, 1, 1, 255, 16777215, false, true],
+        [6, 15132390, true, [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]],
+        [10, 7, 2, 24, 0, 100, 0, 100, true],
+        [4, true, true, false, 16777215],
+        [10, 0, 2, 6, 0, 100, 0, null, null]
+      ],
+      "object": [
+        [0, 280, 60, 234, 40],
+        [1, 282, 62, 230, 36, "INVOICE"],
+        [2, 280, 104.5, 514, 104.5],
+        [3, 640, 60, 80, 80],
+        [4, 38, 160, 398, 190],
+        [5, 40, 162, 356, 26, "Toner <black> & drum"],
+        [6, 600, 980, 120, 60, 0, "Logo", "S1.logo"],
+        [6, 460, 980, 120, 60, 0],
+        [6, 320, 980, 120, 60, 0, "", "S1.logo"],
+        [7, 40, 1040, 80, 20, "Approved"]
+      ],
+      "fonts": [
+        { "key": 1, "name": "Arial", "height": -24, "weight": 700, "italic": false, "under": false, "strike": false },
+        { "key": 2, "name": "Arial", "height": -13, "weight": 400, "italic": false, "under": false, "strike": false }
+      ],
+      "image": [ { "src": "logo.png" } ],
+      "links": [ { "l": 600, "t": 980, "w": 120, "h": 60, "uri": "https://example.com/" } ],
+      "outline": [ { "level": 1, "title": "INVOICE", "t": 62 } ]
+    }
+  ],
+  "adjustment": [
+    {
+      "bandname": "Header1",
+      "tablename": "Table1",
+      "info": [
+        { "cellname": "Cell1", "title": "Item", "enable": 1, "left": 0, "right": 120 },
+        { "cellname": "Cell2", "title": "Qty", "enable": 1, "left": 120, "right": 180 },
+        { "cellname": "Cell3", "title": "Note", "enable": 0, "left": 180, "right": 270 }
+      ]
+    }
+  ]
+}
