@@ -5,7 +5,8 @@
 
 Schemas for **.zen** form files, the report templates of zReport, and for the **data XML** the
 engine fills them with. Each format version has its own DTD at a fixed URL, so XML editors and
-tools can check the structure of a form or data file.
+tools can check the structure of a form or data file. The repository also holds a JSON Schema for
+the engine's page output (page JSON).
 
 - [What a .zen file is](#what-a-zen-file-is)
 - [Versions](#versions)
@@ -14,6 +15,7 @@ tools can check the structure of a form or data file.
 - [Offline and closed networks](#offline-and-closed-networks)
 - [What a DTD cannot check](#what-a-dtd-cannot-check)
 - [Data XML](#data-xml)
+- [Page JSON](#page-json)
 - [Repository layout](#repository-layout)
 - [Contributing](#contributing) · [Security](#security) · [License](#license)
 
@@ -215,6 +217,42 @@ xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/data/1.0/zendata.
 The DTD cannot check that names are non-empty or unique within a record, that a `Table` name
 matches a data set of the form, or that at least one table has a record.
 
+## Page JSON
+
+The engine returns rendered pages as JSON from `GetPageJSON(i)`, `GetPageRangeJSON` and
+`MakeJSON`. One call returns one bundle of at most 100 pages; each page lists the objects to draw
+in drawing order. The `json`, `json-bytes` and `mpack` encodings carry the same tree.
+
+| Version | Schema URL | Status | Notes |
+|---|---|---|---|
+| page 1.0 | `https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json` | **draft** | JSON Schema 2020-12. Written against engine `3.0.0+dev.fbcf12f`; key names follow `PageKey` in `engine/BasicLib/PageWriter.h`. |
+
+```text
+{ maxpage, maxtempfile, issign, uniquefilename, largepages,
+  page: [ { name, no, id, orientation, type, width, height, l, t, r, b,
+            object: [ { obj, … } ],          obj: 1 line, 2 box, 3 circle, 4 image, 6 cell, 10 text
+            fonts, image, links?, outline? } ],
+  adjustment? }
+```
+
+- Coordinates and sizes are 96 DPI pixels. The exception is `adjustment[].info[].left`/`right`,
+  which are points.
+- Colours are Windows `COLORREF` integers (`0x00BBGGRR`); white is `16777215`.
+- A key marked `?` is left out when it would be empty.
+- Tables and sign-off boxes do not appear as objects of their own: the engine expands them into
+  cell borders (6), boxes (2) and text (10).
+- The same key can mean different things in different objects (`type`, `width`, `color`, `align`,
+  `trans`). The schema describes each one per object.
+
+**page 1.0 is a draft** until the engine session confirms it against a release build. Until then
+the schema may change.
+
+Validate a file with any JSON Schema 2020-12 validator, for example:
+
+```sh
+python3 -I scripts/jsonschema-check.py page/1.0/zenpage.schema.json page.json
+```
+
 ## Repository layout
 
 ```text
@@ -228,7 +266,11 @@ samples/<version>/*.zen          synthetic files that must validate
 samples/invalid/<version>/*.zen  synthetic files that must be rejected
 samples/data/<version>/*.xml     synthetic data XML that must validate
 samples/invalid/data/<version>/*.xml  synthetic data XML that must be rejected
+page/1.0/zenpage.schema.json     draft JSON Schema for the engine's page JSON
+samples/page/1.0/*.json          synthetic page JSON that must validate
+samples/invalid/page/1.0/*.json  synthetic page JSON that must be rejected (.expect: expected error)
 scripts/validate.sh              the check CI runs
+scripts/jsonschema-check.py      JSON Schema checker used by validate.sh
 index.html                       landing page served by GitHub Pages
 ```
 

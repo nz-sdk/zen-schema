@@ -21,6 +21,10 @@ versions they touch.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
+- `page/1.0/zenpage.schema.json` (**draft**): JSON Schema 2020-12 for the engine's page output
+  (page JSON), written against engine `3.0.0+dev.fbcf12f`. Synthetic samples, negative samples
+  with `.expect` files, and `scripts/jsonschema-check.py`; `validate.sh` now also needs
+  `python3-jsonschema`.
 - GitHub Pages site serving every schema at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`.
 - `data/1.0/zendata.dtd` (final): the data XML the engine reads next to a form
   (`<Zen type="Data">` → `Table@name` → `Record` → `Column@name`). `Column` fixes

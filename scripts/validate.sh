@@ -8,9 +8,13 @@
 #   <?xml-model href="..."?>         if present, must point at this repository's URL for <version>
 #   samples/data/<version>/*.xml     must validate against data/<version>/zendata.dtd (data XML)
 #   samples/invalid/data/<version>/*.xml  must FAIL against data/<version>/zendata.dtd, as above
+#   samples/page/<v>/*.json          must validate against page/<v>/zenpage.schema.json
+#   samples/invalid/page/<v>/*.json  must FAIL against it, with the message in the matching .expect file
+#   page/<v>/zenpage.schema.json     must itself be a valid JSON Schema 2020-12
 #   SHA256SUMS                       final schema files must match their recorded hashes
 #
-# Requires xmllint (libxml2). Exits non-zero on the first kind of failure it reports.
+# Requires xmllint (libxml2) and python3 with jsonschema 4.x (python3-jsonschema).
+# Exits non-zero on the first kind of failure it reports.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
@@ -21,10 +25,11 @@ ok() { pass=$((pass + 1)); echo "PASS $*"; }
 ng() { fail=$((fail + 1)); echo "FAIL $*"; }
 
 command -v xmllint >/dev/null 2>&1 || { echo "xmllint not found (install libxml2-utils / libxml2)"; exit 2; }
+python3 -c 'import jsonschema' >/dev/null 2>&1 || { echo "python3 jsonschema not found (install python3-jsonschema)"; exit 2; }
 
 for dir in samples/*/; do
   v=$(basename "$dir")
-  case "$v" in invalid|data) continue ;; esac
+  case "$v" in invalid|data|page) continue ;; esac
   [ -f "$v/zenreport.dtd" ] || { ng "$dir has no schema $v/zenreport.dtd"; continue; }
   found=0
   for f in "$dir"*.zen; do
@@ -110,6 +115,37 @@ for dtd in */zenreport.dtd; do
   v=$(dirname "$dtd")
   [ "$v" = legacy ] && continue
   [ -d "samples/$v" ] || ng "$dtd has no samples/$v directory"
+done
+
+# Page JSON (engine page output): page/<v>/zenpage.schema.json, JSON Schema 2020-12.
+jcheck() { python3 -I scripts/jsonschema-check.py "$@"; }
+for schema in page/*/zenpage.schema.json; do
+  [ -f "$schema" ] || continue
+  v=$(basename "$(dirname "$schema")")
+  if out=$(jcheck "$schema" 2>&1); then ok "schema  $schema"; else ng "schema  $schema"; echo "$out"; fi
+  id=$(sed -n 's/^  "\$id": "\([^"]*\)".*/\1/p' "$schema" | head -n 1)
+  if [ "$id" = "$BASE_URL/$schema" ]; then ok "\$id    $schema"; else ng "\$id    $schema is $id, expected $BASE_URL/$schema"; fi
+  found=0
+  for f in samples/page/"$v"/*.json; do
+    [ -f "$f" ] || continue
+    found=1
+    if out=$(jcheck "$schema" "$f" 2>&1); then ok "valid   $f against $schema"; else ng "valid   $f against $schema"; echo "$out"; fi
+  done
+  [ "$found" = 1 ] || ng "$schema has no samples in samples/page/$v"
+done
+for f in samples/invalid/page/*/*.json; do
+  [ -f "$f" ] || continue
+  v=$(basename "$(dirname "$f")")
+  schema="page/$v/zenpage.schema.json"
+  [ -f "${f%.json}.expect" ] || { ng "invalid $f has no ${f%.json}.expect file"; continue; }
+  expect=$(head -n 1 "${f%.json}.expect")
+  if out=$(jcheck "$schema" "$f" 2>&1); then
+    ng "invalid $f was ACCEPTED by $schema"
+  elif printf '%s\n' "$out" | grep -qF -- "$expect"; then
+    ok "invalid $f rejected by $schema ($expect)"
+  else
+    ng "invalid $f rejected for another reason than: $expect"; echo "$out"
+  fi
 done
 
 if command -v sha256sum >/dev/null 2>&1; then sum="sha256sum"; else sum="shasum -a 256"; fi

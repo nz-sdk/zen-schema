@@ -21,10 +21,10 @@ jobs:
     runs-on: ubuntu-24.04
     container: debian:trixie-slim
     steps:
-      - name: install xmllint
+      - name: install xmllint and jsonschema
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends libxml2-utils
+          apt-get install -y --no-install-recommends libxml2-utils python3-jsonschema
       - uses: actions/checkout@v7.0.1
       - name: validate samples
         run: sh scripts/validate.sh

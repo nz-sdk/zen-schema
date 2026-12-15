@@ -13,6 +13,9 @@ exist to keep published URLs trustworthy.
 | `samples/<version>/*.zen` | Synthetic files that must validate. |
 | `samples/invalid/<version>/*.zen` | Synthetic files that must be rejected, each with an `<!-- expect: … -->` comment naming the expected error. |
 | `samples/data/<version>/*.xml`, `samples/invalid/data/<version>/*.xml` | The same two kinds of sample for data XML. |
+| `page/<v>/zenpage.schema.json` | JSON Schema 2020-12 for the engine's page JSON, served at `https://nz-sdk.github.io/zen-schema/page/<v>/zenpage.schema.json`. |
+| `samples/page/<v>/*.json` | Synthetic page JSON that must validate. |
+| `samples/invalid/page/<v>/*.json` | Synthetic page JSON that must be rejected; the expected error is in the matching `.expect` file (JSON has no comments). |
 | `SHA256SUMS` | Hashes of the final schema files. Append-only. |
 | `scripts/validate.sh` | The whole test suite. CI runs exactly this. |
 | `scripts/check-immutable.sh` | Checks that `SHA256SUMS` only grew. CI runs it on pull requests. |
@@ -24,7 +27,7 @@ exist to keep published URLs trustworthy.
    final. A correction goes into a new version directory (for example `3.1/`) and is announced in
    `CHANGELOG.md`. CI rejects edits to final files and to existing `SHA256SUMS` lines.
 2. **A draft is labeled as a draft** — in its header comment, in `README.md`, in `index.html` and
-   in `CHANGELOG.md`. Today only 3.0 is a draft.
+   in `CHANGELOG.md` (a JSON Schema says it in its `title`). Today 3.0 and page 1.0 are drafts.
 3. **Freezing a draft** means: add its files to `SHA256SUMS`, drop the DRAFT wording everywhere,
    and record the freeze in `CHANGELOG.md`, all in one pull request.
 4. **Samples are synthetic.** Never add a real customer form or any data from one. Write the
@@ -32,11 +35,12 @@ exist to keep published URLs trustworthy.
 5. **Every schema change comes with a sample.** A change that accepts more needs a valid sample
    that uses it; a change that rejects more needs a negative sample with its expected error.
 6. **No DOCTYPE in samples.** Reference schemas with `xml-model` (see [SECURITY.md](SECURITY.md)).
-7. **No network during validation.** `validate.sh` runs xmllint with `--nonet`.
+7. **No network during validation.** `validate.sh` runs xmllint with `--nonet`, and `jsonschema-check.py` resolves `$ref` only inside the schema file.
 
 ## Validate locally — the same command CI runs
 
-You need `xmllint` (libxml2: `apt install libxml2-utils`, or preinstalled on macOS).
+You need `xmllint` (libxml2: `apt install libxml2-utils`, or preinstalled on macOS) and Python 3
+with jsonschema 4.x (`apt install python3-jsonschema`, or `pip install jsonschema`).
 
 ```sh
 sh scripts/validate.sh

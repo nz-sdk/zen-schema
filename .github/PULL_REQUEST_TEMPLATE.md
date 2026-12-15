@@ -10,6 +10,7 @@ Use the format version as the scope when a schema changes. Delete sections that 
 ## Format versions touched
 
 - [ ] 3.0 (draft)
+- [ ] page 1.0 (draft)
 - [ ] none — docs, samples, CI only
 
 <!-- 1.3, 2.0 and legacy are final and cannot change. A correction to them is a new version. -->

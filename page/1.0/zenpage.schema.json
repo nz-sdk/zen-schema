@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json",
+  "title": "zReport engine page output (page JSON) 1.0 — DRAFT",
+  "description": "One bundle as returned by GetPageJSON(i), GetPageRangeJSON and MakeJSON. Written against engine 3.0.0+dev.fbcf12f. Key names follow PageKey in engine/BasicLib/PageWriter.h (54 keys). The json, json-bytes and mpack encodings carry the same tree. Coordinates and sizes are 96 DPI pixels; colours are Windows COLORREF integers (0x00BBGGRR).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
+  "properties": {
+    "maxpage": { "type": "integer", "minimum": 0, "description": "Number of pages in the whole document" },
+    "maxtempfile": { "type": "integer", "minimum": 0, "description": "Number of bundles = ceil(maxpage / 100); 0 when there are no pages" },
+    "issign": { "type": "boolean", "description": "Whether the form has a sign-off box object" },
+    "uniquefilename": { "type": "string", "description": "The name the caller gave for MakeJSON(name); otherwise a GUID made by the engine" },
+    "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (they must be fetched as several bundles)" },
+    "page": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle (at most 100)" },
+    "adjustment": { "type": "array", "items": { "$ref": "#/$defs/adjustmentBand" }, "description": "Only for MakeJSON(…, true) when there is a table header band (#99)" }
+  },
+  "$defs": {
+    "px": { "type": "integer", "description": "96 DPI pixels" },
+    "color": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "COLORREF 0x00BBGGRR (white is 16777215)" },
+    "lineType": { "type": "integer", "description": "Line style: 0 solid, 1 dash, 2 dot, 3 dash-dot, 4 dash-dot-dot" },
+
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "no", "id", "orientation", "type", "width", "height", "l", "t", "r", "b", "object"],
+      "properties": {
+        "name": { "type": "string", "description": "The form's Page name (pagename)" },
+        "no": { "type": "integer", "minimum": 1, "description": "Page number in the whole document, from 1" },
+        "id": { "type": "integer", "description": "Paper size: the form's vendorid, Windows DMPAPER_* (9 = A4)" },
+        "orientation": { "type": "integer", "description": "Paper orientation: Windows DMORIENT_* (1 portrait, 2 landscape)" },
+        "type": { "type": "integer", "description": "The form's pagetype value as is" },
+        "width": { "$ref": "#/$defs/px", "description": "Paper width" },
+        "height": { "$ref": "#/$defs/px", "description": "Paper height" },
+        "l": { "$ref": "#/$defs/px", "description": "Left margin" },
+        "t": { "$ref": "#/$defs/px", "description": "Top margin" },
+        "r": { "$ref": "#/$defs/px", "description": "Right margin" },
+        "b": { "$ref": "#/$defs/px", "description": "Bottom margin" },
+        "object": { "type": "array", "items": { "$ref": "#/$defs/object" }, "description": "What to draw, in drawing order (background layer, design layer, front layer, then header and footer)" },
+        "fonts": { "type": "array", "items": { "$ref": "#/$defs/font" }, "description": "Fonts used by text on this page, in key order" },
+        "image": { "type": "array", "items": { "$ref": "#/$defs/imageSource" }, "description": "Image sources on this page" },
+        "links": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/link" }, "description": "Only when there are links (feature links)" },
+        "outline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/outlineEntry" }, "description": "Only when there are bookmarks (feature outline, nz-sdk/zreport-all#717)" }
+      }
+    },
+
+    "object": {
+      "description": "One drawing unit; obj tells the kind. Tables (5) and sign-off boxes (7) never appear themselves: they are expanded into cell borders (6), boxes (2) and text (10).",
+      "type": "object",
+      "required": ["obj"],
+      "properties": { "obj": { "enum": [1, 2, 3, 4, 6, 10] } },
+      "oneOf": [
+        { "$ref": "#/$defs/lineObject" },
+        { "$ref": "#/$defs/boxObject" },
+        { "$ref": "#/$defs/circleObject" },
+        { "$ref": "#/$defs/imageObject" },
+        { "$ref": "#/$defs/cellObject" },
+        { "$ref": "#/$defs/textObject" }
+      ]
+    },
+
+    "lineObject": {
+      "title": "Line (obj 1)",
+      "description": "LineObject.cpp, and table cell diagonals (TableCellObject.cpp). Two points, not a rectangle (MakeupLine).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "type", "width", "color", "l", "t", "r", "b"],
+      "properties": {
+        "obj": { "const": 1 },
+        "type": { "$ref": "#/$defs/lineType" },
+        "width": { "type": "integer", "description": "Line width (form value; the renderer converts it to pixels)" },
+        "color": { "$ref": "#/$defs/color", "description": "Line colour" },
+        "l": { "type": "number", "description": "Start x" },
+        "t": { "type": "number", "description": "Start y" },
+        "r": { "type": "number", "description": "End x" },
+        "b": { "type": "number", "description": "End y" }
+      }
+    },
+
+    "boxObject": {
+      "title": "Box (obj 2)",
+      "description": "BoxObject.cpp, and sign-off box cells (SignObject.cpp: fixed type 0, width 1, round 0, color 0, bkcolor 0xffffffff). Text inside follows as obj 10.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "type", "width", "round", "color", "bkcolor", "trans", "align"],
+      "properties": {
+        "obj": { "const": 2 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "type": { "$ref": "#/$defs/lineType", "description": "Border line style" },
+        "width": { "type": "integer", "description": "Border width (0 = no border)" },
+        "round": { "type": "integer", "description": "Corner rounding (0 = square)" },
+        "color": { "$ref": "#/$defs/color", "description": "Border colour" },
+        "bkcolor": { "$ref": "#/$defs/color", "description": "Fill colour" },
+        "trans": { "type": "boolean", "description": "Whether to fill (true = fill with bkcolor). The opposite of the form's 'transparent'" },
+        "align": { "type": "boolean", "description": "Whether the border is drawn inside the rectangle (true for boxes, false for sign-off box cells)" }
+      }
+    },
+
+    "circleObject": {
+      "title": "Circle or ellipse (obj 3)",
+      "description": "CircleObject.cpp. A box without round. Text inside follows as obj 10.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "bkcolor", "trans", "align"],
+      "properties": {
+        "obj": { "const": 3 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "type": { "$ref": "#/$defs/lineType", "description": "Border line style" },
+        "width": { "type": "integer", "description": "Border width" },
+        "color": { "$ref": "#/$defs/color", "description": "Border colour" },
+        "bkcolor": { "$ref": "#/$defs/color", "description": "Fill colour" },
+        "trans": { "type": "boolean", "description": "Whether to fill" },
+        "align": { "type": "boolean", "description": "Whether the border is drawn inside" }
+      }
+    },
+
+    "imageObject": {
+      "title": "Image (obj 4)",
+      "description": "ImageObject.cpp (image table cells included).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "center", "fitopt", "trans", "color", "src"],
+      "properties": {
+        "obj": { "const": 4 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "center": { "type": "boolean", "description": "Centre the image when it is smaller than the cell" },
+        "fitopt": { "type": "boolean", "description": "Stretch or shrink the image to the cell" },
+        "trans": { "type": "boolean", "description": "Whether a transparent colour is used" },
+        "color": { "$ref": "#/$defs/color", "description": "Transparent colour" },
+        "src": { "type": "string", "description": "Image source: the same value as a src in the page's image[]" }
+      }
+    },
+
+    "cellObject": {
+      "title": "Table cell border and background (obj 6)",
+      "description": "TableObject.cpp. Text and images in the cell follow as obj 10 and 4. The four-side arrays are ordered top, right, bottom, left.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "r", "b", "bkcolor", "trans", "type", "width", "color"],
+      "properties": {
+        "obj": { "const": 6 },
+        "l": { "$ref": "#/$defs/px", "description": "Cell left" },
+        "t": { "$ref": "#/$defs/px", "description": "Cell top" },
+        "r": { "$ref": "#/$defs/px", "description": "Cell right (a coordinate, not a width)" },
+        "b": { "$ref": "#/$defs/px", "description": "Cell bottom (a coordinate, not a height)" },
+        "bkcolor": { "$ref": "#/$defs/color", "description": "Cell background colour" },
+        "trans": { "type": "boolean", "description": "Whether to paint the background: true when the cell is not transparent and the background is not white" },
+        "type": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/lineType" }, "description": "Line style of the four sides [top, right, bottom, left]" },
+        "width": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" }, "description": "Width of the four sides [top, right, bottom, left]" },
+        "color": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/color" }, "description": "Colour of the four sides [top, right, bottom, left]" }
+      }
+    },
+
+    "textObject": {
+      "title": "Text (obj 10)",
+      "description": "DataObject.cpp (text in boxes, circles and table cells; header and footer), SignObject.cpp (sign-off box text, without autolf and lspac). The renderer does line breaking and shrinking with measureText.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "type", "font", "text", "l", "t", "w", "h", "align", "color", "width", "spac"],
+      "properties": {
+        "obj": { "const": 10 },
+        "type": { "type": "integer", "minimum": 0, "maximum": 7, "description": "Drawing mode: 0 normal, 1 vertical, 2 fit width multi-line, 3 fit width, 4 fit height multi-line, 5 fit height, 6 distribute evenly, 7 multi-line" },
+        "font": { "type": "integer", "description": "Font: a fonts[].key on the same page" },
+        "text": { "type": "string", "description": "Text to print, after data, system values, scripts and display format are applied, with the trailing line break removed" },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "autolf": { "type": "boolean", "description": "Automatic line wrap" },
+        "align": { "type": "integer", "minimum": 0, "description": "Alignment bits (Windows TA_*): horizontal 0x06 — 0 left, 2 right, 6 centre; vertical 0x18 — 0 top, 8 bottom, 0x10 (baseline) middle; 0x200000 vertical distribute" },
+        "color": { "$ref": "#/$defs/color", "description": "Text colour" },
+        "width": { "type": "integer", "description": "Character width in % (100 = normal)" },
+        "spac": { "type": "integer", "description": "Letter spacing (form value)" },
+        "lspac": { "type": "integer", "description": "Line spacing in % (100 = normal)" }
+      }
+    },
+
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "height", "weight", "italic", "under", "strike"],
+      "properties": {
+        "key": { "type": "integer", "description": "Font number, referenced by a text object's font" },
+        "name": { "type": "string", "description": "Font name as in the form, with the vertical-writing '@' removed. Example: Dotum" },
+        "height": { "type": "integer", "description": "Font size (form value, LOGFONT.lfHeight)" },
+        "weight": { "type": "integer", "description": "Weight (400 normal, 700 bold)" },
+        "italic": { "type": "boolean", "description": "Italic" },
+        "under": { "type": "boolean", "description": "Underline" },
+        "strike": { "type": "boolean", "description": "Strikethrough" }
+      }
+    },
+
+    "imageSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "properties": {
+        "src": { "type": "string", "description": "Image source: the same value as an image object's src. The renderer loads it in advance" }
+      }
+    },
+
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["l", "t", "w", "h", "uri"],
+      "properties": {
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "uri": { "type": "string", "minLength": 1, "description": "Address: the form's linkurl (fixed) or linkcolumn (per record; this one wins)" }
+      }
+    },
+
+    "outlineEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "title", "t"],
+      "properties": {
+        "level": { "enum": [1, 2, 3], "description": "The form's outlinelevel" },
+        "title": { "type": "string", "minLength": 1, "description": "outlinetitle; when empty, the text the object prints (line breaks become spaces, leading and trailing spaces removed)" },
+        "t": { "$ref": "#/$defs/px", "description": "Object top. The array is sorted by t, then by l" }
+      }
+    },
+
+    "adjustmentBand": {
+      "description": "Table header information for form adjustment (LoadFormAdjustmentInfo, #99). Only table header bands in a single document with 3 or more cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bandname", "tablename", "info"],
+      "properties": {
+        "bandname": { "type": "string", "description": "Table header band name" },
+        "tablename": { "type": "string", "description": "Table object name" },
+        "info": {
+          "type": "array",
+          "minItems": 3,
+          "description": "Cells in the table's top row",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cellname", "title", "enable", "left", "right"],
+            "properties": {
+              "cellname": { "type": "string", "description": "Cell name" },
+              "title": { "type": "string", "description": "Cell title (fixed text; if none, the text of the same cell in the paired table)" },
+              "enable": { "enum": [0, 1], "description": "1 on, 0 off" },
+              "left": { "type": "integer", "description": "Cell left, in points (pt), not pixels" },
+              "right": { "type": "integer", "description": "Cell right, in points (pt), not pixels" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

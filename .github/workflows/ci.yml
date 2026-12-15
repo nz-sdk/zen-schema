@@ -24,10 +24,10 @@ jobs:
     # Pin the libxml2 build with the image rather than whatever the runner image ships.
     container: debian:trixie-slim
     steps:
-      - name: install xmllint and git
+      - name: install xmllint, jsonschema and git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends libxml2-utils git ca-certificates
+          apt-get install -y --no-install-recommends libxml2-utils python3-jsonschema git ca-certificates
           xmllint --version 2>&1 | head -n 1
       - uses: actions/checkout@v7.0.1
         with:
