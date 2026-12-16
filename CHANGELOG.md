@@ -31,6 +31,10 @@ versions they touch.
   `charttitle`, `titlefont`, `legend`, `valuelabels`, `labelformat`, `axisformat`, `axismin`,
   `axismax`, `gridlines`, `categoryaxistitle` and `valueaxistitle` (defaults in the DTD). Its
   children are up to ten `Series` (`column`, `name`, `color`) before the script elements.
+  Second stage (#870 stage 2): `charttype` adds `combo` and `scatter`, scatter's `chartsubtype` may be
+  `lines`; `Chart` adds `axis2min`, `axis2max`, `axis2format` and `valueaxis2title` for the secondary
+  value axis; `Series` adds `type` (`column` or `line`, in a combo) and `axis` (`primary` or
+  `secondary`).
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

@@ -328,7 +328,7 @@
   linkcolumn        CDATA #IMPLIED
   outlinelevel      (1 | 2 | 3) #IMPLIED
   outlinetitle      CDATA #IMPLIED
-  charttype         (column | bar | line | area | pie | doughnut) #IMPLIED
+  charttype         (column | bar | line | area | pie | doughnut | combo | scatter) #IMPLIED
   chartsubtype      CDATA #IMPLIED
   markers           (0 | 1) #IMPLIED
   dbtablename       CDATA #IMPLIED
@@ -350,6 +350,10 @@
   gridlines         (0 | 1) #IMPLIED
   categoryaxistitle CDATA #IMPLIED
   valueaxistitle    CDATA #IMPLIED
+  axis2min          CDATA #IMPLIED
+  axis2max          CDATA #IMPLIED
+  axis2format       CDATA #IMPLIED
+  valueaxis2title   CDATA #IMPLIED
 >
 <!-- Defaults: charttype column; chartsubtype clustered (column, bar), stacked (area), empty (line,
      pie, doughnut), percent only on column; markers 1; dbtablename the band's table; datashape wide;
@@ -357,17 +361,26 @@
      summation_type 1; sortorder data (pie, doughnut: value); topn 5, 1-10, pie and doughnut only;
      charttitle empty (no title); titlefont the bold default font; legend bottom (pie, doughnut:
      right); valuelabels 0 (pie, doughnut: 1); labelformat and axisformat "#,##0" (formatmask
-     syntax); axismin and axismax empty = automatic; gridlines 1; axis titles empty. -->
+     syntax); axismin and axismax empty = automatic; gridlines 1; axis titles empty.
+     Combo (bars and lines) and scatter (X and Y numbers): chartsubtype for scatter is empty (points) or
+     lines (points joined in X order). axis2min and axis2max (empty = automatic), axis2format ("#,##0")
+     and valueaxis2title belong to the secondary value axis, drawn while a series uses it. For scatter,
+     categorycolumn is the X column, the value columns are Y, axismin/axismax/axisformat apply to Y and X
+     is always automatic. -->
 
 <!-- Series: settings of one series, at most 10. Wide shape: column is the value column and name its
      legend name (empty: the column name). Long shape: no column, name is a value of the series
      column whose color is set. color is a COLORREF; without it the palette color is used. Pie and
-     doughnut use the first Series only. -->
+     doughnut use the first Series only. type (default column) is the series' kind in a combo chart;
+     axis (default primary) puts it on the secondary value axis (column, line, combo). Writers omit
+     both when they are the default. -->
 <!ELEMENT Series EMPTY>
 <!ATTLIST Series
   column CDATA #IMPLIED
   name   CDATA #IMPLIED
   color  NMTOKEN #IMPLIED
+  type   (column | line) #IMPLIED
+  axis   (primary | secondary) #IMPLIED
 >
 
 <!ELEMENT text (#PCDATA)>
