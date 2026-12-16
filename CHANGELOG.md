@@ -23,6 +23,14 @@ versions they touch.
   holds the target per record; wins over `linkurl`), `outlinelevel` (`1`, `2` or `3`) and
   `outlinetitle` (the bookmark title; empty means the object's printed text). Approval-box cells
   are `TableCell` elements and take them too. 1.3, 2.0 and legacy are final and do not change.
+- 3.0 (**draft**): chart objects (#9, nz-sdk/zreport-all#870). `Page` takes a new `Chart`
+  element: the common object attributes, the `Box` look (`transparent`, `textcolor`,
+  `backgroundcolor`, `font`, `linewidth`, `linetype`, `linecolor`), links and bookmarks, and the
+  optional chart attributes `charttype`, `chartsubtype`, `markers`, `dbtablename`, `datashape`,
+  `categorycolumn`, `seriescolumn`, `valuecolumn`, `summation_type`, `sortorder`, `topn`,
+  `charttitle`, `titlefont`, `legend`, `valuelabels`, `labelformat`, `axisformat`, `axismin`,
+  `axismax`, `gridlines`, `categoryaxistitle` and `valueaxistitle` (defaults in the DTD). Its
+  children are up to ten `Series` (`column`, `name`, `color`) before the script elements.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

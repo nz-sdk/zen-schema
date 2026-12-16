@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: chart objects (Chart, Series). Not taken from any real form.
+     - Chart1: a clustered column chart in wide shape, two value columns with legend names and one fixed color,
+       a title, value labels, a fixed axis range, axis titles, a link and a bookmark, and a script.
+     - Chart2: a stacked area chart in long shape (series column + value column) with one series value's color.
+     - Chart3: a doughnut with the top 5 slices and only the required attributes besides its data. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="sales">month,dept,amount,target</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+        <Font id="2" name="Arial" height="11" width="0" weight="700" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="480" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Chart uniquename="ChartObject1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220" fixed_position="0" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" linewidth="0" linetype="0" linecolor="0" linkurl="https://example.com/sales" outlinelevel="1" outlinetitle="Sales" charttype="column" chartsubtype="clustered" markers="1" dbtablename="sales" datashape="wide" categorycolumn="month" seriescolumn="" valuecolumn="" summation_type="1" sortorder="data" topn="5" charttitle="Sales by month" titlefont="2" legend="bottom" valuelabels="1" labelformat="#,##0" axisformat="#,##0" axismin="0" axismax="" gridlines="1" categoryaxistitle="Month" valueaxistitle="Amount">
+                <Series column="amount" name="Actual"/>
+                <Series column="target" name="Target" color="14701082"/>
+                <java_bind><![CDATA[]]></java_bind>
+            </Chart>
+            <Chart uniquename="ChartObject2" mode="1" objectrectleft="400" objectrecttop="40" objectrectwidth="354" objectrectheight="220" charttype="area" chartsubtype="stacked" dbtablename="sales" datashape="long" categorycolumn="month" seriescolumn="dept" valuecolumn="amount" summation_type="2" legend="right">
+                <Series name="Sales" color="8421504"/>
+            </Chart>
+            <Chart uniquename="ChartObject3" objectrectleft="40" objectrecttop="280" objectrectwidth="360" objectrectheight="220" charttype="doughnut" chartsubtype="" dbtablename="sales" categorycolumn="dept" sortorder="value" topn="5" legend="right" valuelabels="1">
+                <Series column="amount"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>
