@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: an approval box (Sign) takes no condition; it is placed apart from the bands. -->
+<!-- expect: No declaration for attribute hidewhen of element Sign -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="orders">kind,status</Table>
+    </DataSet>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Sign uniquename="Sign1" fixed_position="1" row="0" col="0" hidewhen="col('orders.status') == '9'"/>
+        </Page>
+    </Pages>
+</Zen>

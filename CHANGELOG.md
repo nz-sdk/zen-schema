@@ -63,6 +63,14 @@ versions they touch.
   `ImageData` entries (`id` an XML ID, `name`, `type` `png` or `jpeg`, `data` in base64) that
   `Series@image` refers to as an IDREF. All new attributes are optional; writers omit values equal
   to the style's or the default.
+- 3.0 (**draft**): conditional visibility (#17, nz-sdk/zreport-all#1324, #1336). `Page`, `Band`,
+  `TableCell`, `Box`, `Circle`, `Image`, `Line`, `Chart`, `Shape` and `Curve` take two optional
+  CDATA attributes: `showwhen` (shown only while the condition is true) and `hidewhen` (hidden while
+  it is true); both may be set. The value is an expression of `col('[table.]column')`,
+  `global('key')`, `int(…)`, `'text'` and numbers, compared with `==` `!=` `>` `>=` `<` `<=` and
+  joined by either `||` or `&&` (grammar in the DTD comment above `Page`; the engine contract is
+  `engine/docs/design/conditional-visibility.md` in nz-sdk/zreport-all). `Table`, `Sign` and
+  `reportTemplate` take neither. The DTD checks only that the value is text.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

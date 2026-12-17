@@ -59,10 +59,26 @@
 
 <!ELEMENT Pages (Page+)>
 
+<!-- Conditional visibility (3.0, draft; nz-sdk/zreport-all#1324): showwhen and hidewhen on Page, Band, TableCell,
+     Box, Circle, Image, Line, Chart, Shape and Curve. showwhen = shown only while the condition is true; hidewhen =
+     hidden while it is true. Both may be set: hidden when showwhen is false or hidewhen is true. Absent = as before.
+     The engine decides per output (per record for a data band) right before the target's java_bind, which still
+     runs last and may change the result; a condition never shows what enable="0" or java_initialize hid.
+     Not on Table, Sign or reportTemplate; on the TableCell children of a Sign the engine ignores it.
+     The value is an expression (a DTD only checks that it is text; designer and engine check the grammar):
+       cond   := cmp ( "||" cmp )*  |  cmp ( "&&" cmp )*      (never both in one condition; no parentheses, no !)
+       cmp    := val op val          op := "==" | "!=" | ">" | ">=" | "<" | "<="
+       val    := col('column') | col('table.column') | global('key') | int(val) | 'text' | number
+       number := -?[0-9]+(\.[0-9]+)?
+     Text is in single quotes with \' and \\ inside; spaces between tokens are free; function names are lowercase.
+     col('column') uses the target's dbtablename (a band's table for a band); a Page condition must name the table.
+     == and != compare like JavaScript ==; > >= < <= always compare as numbers and are false when either side is not
+     a number. int(x) reads a base-10 integer like parseInt(x). Example: hidewhen="col('ORDER.STATUS') == '9'". -->
 <!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
+  hidewhen       CDATA #IMPLIED
   margin_bottom  NMTOKEN #IMPLIED
   margin_left    NMTOKEN #IMPLIED
   margin_right   NMTOKEN #IMPLIED
@@ -76,6 +92,7 @@
   pagetype       NMTOKEN #REQUIRED
   paperlength    NMTOKEN #REQUIRED
   paperwidth     NMTOKEN #REQUIRED
+  showwhen       CDATA #IMPLIED
   vendorid       NMTOKEN #REQUIRED
 >
 
@@ -92,6 +109,7 @@
   forcenewpage     (0 | 1) #REQUIRED
   groupheaderfixed (0 | 1) #IMPLIED
   headerfixed      (0 | 1) #REQUIRED
+  hidewhen         CDATA #IMPLIED
   masterbandname   CDATA #REQUIRED
   masterfixed      (0 | 1) #REQUIRED
   mode             NMTOKEN #IMPLIED
@@ -103,6 +121,7 @@
   parentbandname   CDATA #REQUIRED
   repeatingrow     NMTOKEN #REQUIRED
   sheetcolumnname  CDATA #IMPLIED
+  showwhen         CDATA #IMPLIED
   sorttype         NMTOKEN #REQUIRED
   subreport        CDATA #IMPLIED
   tablename        CDATA #REQUIRED
@@ -139,6 +158,7 @@
   grouping          NMTOKEN #IMPLIED
   grouping_rules    NMTOKEN #REQUIRED
   groupprelabel     CDATA #IMPLIED
+  hidewhen          CDATA #IMPLIED
   Imagetype         NMTOKEN #REQUIRED
   leftlinecolor     NMTOKEN #REQUIRED
   leftlinetype      NMTOKEN #REQUIRED
@@ -166,6 +186,7 @@
   rightlinecolor    NMTOKEN #REQUIRED
   rightlinetype     NMTOKEN #REQUIRED
   rightlinewidth    NMTOKEN #REQUIRED
+  showwhen          CDATA #IMPLIED
   slashout          (0 | 1) #REQUIRED
   summation_type    NMTOKEN #REQUIRED
   system_type       NMTOKEN #REQUIRED
@@ -191,6 +212,7 @@
   fontspacing       NMTOKEN #REQUIRED
   fontwidth         NMTOKEN #REQUIRED
   grouping_rules    NMTOKEN #REQUIRED
+  hidewhen          CDATA #IMPLIED
   linecap           (flat | round | square) #IMPLIED
   linecolor         NMTOKEN #REQUIRED
   linespacing       NMTOKEN #IMPLIED
@@ -216,6 +238,7 @@
   overplusrctop     NMTOKEN #IMPLIED
   prior_label       CDATA #REQUIRED
   round             NMTOKEN #REQUIRED
+  showwhen          CDATA #IMPLIED
   summation_type    NMTOKEN #REQUIRED
   system_type       NMTOKEN #REQUIRED
   textalign         NMTOKEN #REQUIRED
@@ -237,6 +260,7 @@
   fontspacing       NMTOKEN #REQUIRED
   fontwidth         NMTOKEN #REQUIRED
   grouping_rules    NMTOKEN #REQUIRED
+  hidewhen          CDATA #IMPLIED
   linecap           (flat | round | square) #IMPLIED
   linecolor         NMTOKEN #REQUIRED
   linespacing       NMTOKEN #IMPLIED
@@ -261,6 +285,7 @@
   overplusrcright   NMTOKEN #IMPLIED
   overplusrctop     NMTOKEN #IMPLIED
   prior_label       CDATA #REQUIRED
+  showwhen          CDATA #IMPLIED
   summation_type    NMTOKEN #REQUIRED
   system_type       NMTOKEN #REQUIRED
   textalign         NMTOKEN #REQUIRED
@@ -275,6 +300,7 @@
   dbtablename       CDATA #REQUIRED
   enumfitoptions    NMTOKEN #REQUIRED
   fixed_position    (0 | 1) #REQUIRED
+  hidewhen          CDATA #IMPLIED
   linkcolumn        CDATA #IMPLIED
   linkurl           CDATA #IMPLIED
   margin_bottom     NMTOKEN #IMPLIED
@@ -292,6 +318,7 @@
   overplusrcleft    NMTOKEN #IMPLIED
   overplusrcright   NMTOKEN #IMPLIED
   overplusrctop     NMTOKEN #IMPLIED
+  showwhen          CDATA #IMPLIED
   transparent_color NMTOKEN #REQUIRED
   transparentbit    NMTOKEN #REQUIRED
   uniquename        CDATA #REQUIRED
@@ -302,6 +329,7 @@
 <!ATTLIST Line
   endarrow         (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   fixed_position   (0 | 1) #REQUIRED
+  hidewhen         CDATA #IMPLIED
   linecap          (flat | round | square) #IMPLIED
   linecolor        NMTOKEN #REQUIRED
   linestyle        NMTOKEN #REQUIRED
@@ -312,6 +340,7 @@
   objectrectleft   NMTOKEN #REQUIRED
   objectrecttop    NMTOKEN #REQUIRED
   objectrectwidth  NMTOKEN #REQUIRED
+  showwhen         CDATA #IMPLIED
   startarrow       (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   uniquename       CDATA #REQUIRED
 >
@@ -349,6 +378,8 @@
   linkcolumn        CDATA #IMPLIED
   outlinelevel      (1 | 2 | 3) #IMPLIED
   outlinetitle      CDATA #IMPLIED
+  showwhen          CDATA #IMPLIED
+  hidewhen          CDATA #IMPLIED
   charttype         (column | bar | line | area | pie | doughnut | combo | scatter | surface) #IMPLIED
   chartsubtype      CDATA #IMPLIED
   markers           (0 | 1) #IMPLIED
@@ -506,6 +537,7 @@
   fontspacing       NMTOKEN #REQUIRED
   fontwidth         NMTOKEN #REQUIRED
   grouping_rules    NMTOKEN #REQUIRED
+  hidewhen          CDATA #IMPLIED
   linecap           (flat | round | square) #IMPLIED
   linecolor         NMTOKEN #REQUIRED
   linespacing       NMTOKEN #IMPLIED
@@ -531,6 +563,7 @@
   overplusrctop     NMTOKEN #IMPLIED
   prior_label       CDATA #REQUIRED
   shapetype         (triangle | rtTriangle | diamond | pentagon | star5 | rightArrow | leftRightArrow | wedgeEllipseCallout | wedgeRoundRectCallout) #REQUIRED
+  showwhen          CDATA #IMPLIED
   summation_type    NMTOKEN #REQUIRED
   system_type       NMTOKEN #REQUIRED
   tailx             NMTOKEN #IMPLIED
@@ -552,6 +585,7 @@
 <!ATTLIST Curve
   endarrow         (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   fixed_position   (0 | 1) #REQUIRED
+  hidewhen         CDATA #IMPLIED
   linecap          (flat | round | square) #IMPLIED
   linecolor        NMTOKEN #REQUIRED
   linetype         NMTOKEN #REQUIRED
@@ -562,6 +596,7 @@
   objectrecttop    NMTOKEN #REQUIRED
   objectrectwidth  NMTOKEN #REQUIRED
   points           CDATA #REQUIRED
+  showwhen         CDATA #IMPLIED
   startarrow       (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   uniquename       CDATA #REQUIRED
 >
