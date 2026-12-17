@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: line ends, shapes and curves (Line, Box, Circle, Shape, Curve). Not taken from any real form.
+     - LineObject1: a horizontal line with an arrowhead at its right end; LineObject2: a backslash line with both ends and
+       round caps.
+     - Box1 and Circle1: the existing rounded rectangle and ellipse with a line cap.
+     - ShapeObject1-9: the nine preset shapes, some turned, one filled, two callouts (default tail and a moved tail).
+     - CurveObject1: a curve through four points with an arrow at its end; CurveObject2: the shortest curve (two points). -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Line uniquename="LineObject1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="300" objectrectheight="1" fixed_position="1" linestyle="1" linewidth="2" linetype="0" linecolor="0" endarrow="triangle"/>
+            <Line uniquename="LineObject2" mode="1" objectrectleft="40" objectrecttop="60" objectrectwidth="200" objectrectheight="120" fixed_position="1" linestyle="4" linewidth="1" linetype="1" linecolor="255" startarrow="ovalOpen" endarrow="stealth" linecap="round"/>
+            <Box uniquename="Box1" objectrectleft="400" objectrecttop="40" objectrectwidth="160" objectrectheight="60" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" linespacing="0" margin_left="0" margin_top="0" margin_right="0" margin_bottom="0" round="12" linecap="square">
+                <text><![CDATA[Rounded]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Box>
+            <Circle uniquename="Circle1" objectrectleft="580" objectrecttop="40" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" linecap="round">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Circle>
+            <Shape uniquename="ShapeObject1" objectrectleft="40" objectrecttop="200" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="triangle">
+                <text><![CDATA[Up]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject2" objectrectleft="160" objectrecttop="200" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="rtTriangle" direction="topRight">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject3" objectrectleft="280" objectrecttop="200" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="diamond">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject4" objectrectleft="400" objectrecttop="200" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="pentagon">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject5" objectrectleft="520" objectrecttop="200" objectrectwidth="100" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="star5" linecap="round">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject6" objectrectleft="40" objectrecttop="320" objectrectwidth="120" objectrectheight="60" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="rightArrow" direction="down">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject7" objectrectleft="180" objectrecttop="320" objectrectwidth="120" objectrectheight="60" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="leftRightArrow">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject8" objectrectleft="320" objectrecttop="320" objectrectwidth="160" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="wedgeEllipseCallout" margin_left="4" margin_top="4" margin_right="4" margin_bottom="4">
+                <text><![CDATA[Note]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Shape uniquename="ShapeObject9" objectrectleft="500" objectrecttop="320" objectrectwidth="160" objectrectheight="100" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="wedgeRoundRectCallout" tailx="40" taily="-70">
+                <text><![CDATA[Check this]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Curve uniquename="CurveObject1" mode="1" objectrectleft="40" objectrecttop="460" objectrectwidth="300" objectrectheight="120" fixed_position="1" linewidth="2" linetype="0" linecolor="0" points="0,120 100,0 200,120 300,40" endarrow="arrow" linecap="round">
+                <java_bind><![CDATA[]]></java_bind>
+            </Curve>
+            <Curve uniquename="CurveObject2" objectrectleft="400" objectrecttop="460" objectrectwidth="200" objectrectheight="0" fixed_position="0" linewidth="1" linetype="0" linecolor="0" points="0,0 200,0"/>
+        </Page>
+    </Pages>
+</Zen>

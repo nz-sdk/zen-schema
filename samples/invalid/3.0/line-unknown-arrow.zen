@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: startarrow is one of the eleven line end words. -->
+<!-- expect: Value "circle" for attribute startarrow of Line is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Line uniquename="LineObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="300" objectrectheight="1" fixed_position="1" linestyle="1" linewidth="1" linetype="0" linecolor="0" startarrow="circle"/>
+        </Page>
+    </Pages>
+</Zen>
