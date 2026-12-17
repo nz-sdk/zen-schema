@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a condition goes on the cells, not on the whole Table (the engine reads none there). -->
+<!-- expect: No declaration for attribute showwhen of element Table -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="orders">kind,status</Table>
+    </DataSet>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Table uniquename="Table1" table_type="0" fixed_position="1" showwhen="col('orders.kind') == 'A'"/>
+        </Page>
+    </Pages>
+</Zen>

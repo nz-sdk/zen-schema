@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: showwhen and hidewhen on every element that takes them. Not taken from any real form.
+     - Page1: a page condition names its table (col('orders.kind')).
+     - Bands: a data band hidden per record, a tail band shown by a global set elsewhere.
+     - TableCell1: column of the cell's own table (col('status')); TableCell2: both attributes at once.
+     - Box1: || with text and number; Circle1: && with int() of a global; Shape1: a text with an escaped quote.
+     - TableCell2: >; Image1: <; Line1: <= a negative decimal; Chart1: != without spaces; Curve1: int() of a column.
+     The DTD only checks that the value is text; the grammar is in the comment above Page in zenreport.dtd. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="orders">kind,status,amount,note</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123" showwhen="col('orders.kind') != ''">
+            <Bands>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="24" bandtype="1" enable="1" tablename="orders" fixed_position="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0" hidewhen="col('status') == '9'"/>
+                <Band uniquename="TailBand1" mode="1" objectrectleft="40" objectrecttop="64" objectrectwidth="714" objectrectheight="24" bandtype="3" enable="1" tablename="orders" fixed_position="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0" showwhen="global('SHOWTOTAL') == '1'"/>
+            </Bands>
+            <Table uniquename="Table1" table_type="0" fixed_position="1">
+                <TableCell uniquename="TableCell1" objectrectleft="40" objectrecttop="40" objectrectwidth="400" objectrectheight="24" dbtablename="orders" columnname="note" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" slashout="0" hidewhen="col('status') == '1' || col('status') == '2'">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell2" objectrectleft="440" objectrecttop="40" objectrectwidth="314" objectrectheight="24" dbtablename="orders" columnname="amount" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" slashout="0" showwhen="col('orders.amount') &gt; 0" hidewhen="col('orders.kind') == global('KIND')">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+            </Table>
+            <Box uniquename="Box1" objectrectleft="40" objectrecttop="120" objectrectwidth="160" objectrectheight="40" dbtablename="orders" columnname="" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" round="0" hidewhen="col('orders.kind') == 'X' || col('orders.amount') == 0">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Box>
+            <Circle uniquename="Circle1" objectrectleft="220" objectrecttop="120" objectrectwidth="40" objectrectheight="40" dbtablename="" columnname="" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" showwhen="int(global('LEVEL')) &gt;= 3 &amp;&amp; col('orders.status') != '9'">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Circle>
+            <Shape uniquename="Shape1" objectrectleft="280" objectrecttop="120" objectrectwidth="40" objectrectheight="40" dbtablename="" columnname="" mode="1" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" linewidth="1" linetype="0" linecolor="0" shapetype="star5" hidewhen="col('orders.note') == 'it\'s done'">
+                <text><![CDATA[]]></text>
+                <calcoperation><![CDATA[]]></calcoperation>
+                <formatmask><![CDATA[]]></formatmask>
+            </Shape>
+            <Image uniquename="Image1" mode="1" objectrectleft="340" objectrecttop="120" objectrectwidth="40" objectrectheight="40" fixed_position="1" enumfitoptions="1" wheretoread="1" dbtablename="" columnname="" transparentbit="1" transparent_color="0" showwhen="col('orders.amount') &lt; 1000"/>
+            <Line uniquename="Line1" mode="1" objectrectleft="40" objectrecttop="180" objectrectwidth="300" objectrectheight="1" fixed_position="1" linestyle="1" linewidth="1" linetype="0" linecolor="0" hidewhen="col('orders.amount') &lt;= -0.5"/>
+            <Chart uniquename="Chart1" objectrectleft="40" objectrecttop="200" objectrectwidth="300" objectrectheight="200" charttype="column" dbtablename="orders" categorycolumn="kind" showwhen="global('CHART')!='0'">
+                <Series column="amount"/>
+            </Chart>
+            <Curve uniquename="Curve1" objectrectleft="360" objectrecttop="200" objectrectwidth="200" objectrectheight="0" fixed_position="0" linewidth="1" linetype="0" linecolor="0" points="0,0 200,0" hidewhen="int(col('orders.amount')) &gt;= 100"/>
+        </Page>
+    </Pages>
+</Zen>
