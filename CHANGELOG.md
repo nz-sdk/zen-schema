@@ -45,6 +45,24 @@ versions they touch.
   `square`, `squareOpen`, `ovalOpen`, `halfArrow`, `bar`); `Line`, `Curve`, `Box`, `Circle` and
   `Shape` add `linecap` (`flat`, `round`, `square`). All new attributes but `shapetype` and
   `points` are optional; writers omit the defaults (`none`, `flat`).
+- 3.0 (**draft**): chart styles, axis labels, 3D charts and a form image table (#13,
+  nz-sdk/zreport-all#1223, #1175, #1192, #1193). `Chart` adds the 3D attributes `chart3d`, `rotx`,
+  `roty`, `perspective`, `depthpercent`, `rightangleaxes`, `heightpercent` and `surfacebands`
+  (Excel's `view3D` names, ranges and defaults); `charttype` adds `surface`, and `chartsubtype` may
+  be `depth` (3D column, series front to back). Style attributes: `chartstyle` (`flat`, `vivid`,
+  `soft`, `outline`, `gloss3d`; absent = the default style), `chartstylename`, `colorset`
+  (`default`, `vivid`, `muted`, `deep`, `blues`), `barradius`, `slicegap` and `barshape` (`box`,
+  `cylinder`, `cone`, `pyramid`). Label attributes: `categoryaxislabeloffset`,
+  `valueaxislabeloffset`, `legendoffset`, `titleoffset` (percent of the usual gap),
+  `categoryaxislabelrotation` (`auto`, `0`, `45`, `90`, `-45`), `categoryaxislabelskip`,
+  `categoryaxislabelposition` and `valueaxislabelposition` (`nextto`, `low`, `high`, `none`).
+  `Series` adds `fill` (`solid`, `gradient`, `image`), `gradient`, `gradientcolors`,
+  `gradientangle`, `opacity`, `outlinewidth`, `outlinecolor`, `outlinetype`, `shadow`,
+  `shadowblur`, `shadowdistance`, `shadowangle`, `shadowcolor`, `shadowopacity`, `image` and
+  `imagemode` (`stretch`, `tile`, `stack`). `Zen` takes an optional `Images` table after `DataSet`:
+  `ImageData` entries (`id` an XML ID, `name`, `type` `png` or `jpeg`, `data` in base64) that
+  `Series@image` refers to as an IDREF. All new attributes are optional; writers omit values equal
+  to the style's or the default.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

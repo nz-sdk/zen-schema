@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: the image table holds PNG or JPEG pictures only. -->
+<!-- expect: Value "gif" for attribute type of ImageData is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="sales">quarter,dept,amount,target</Table>
+    </DataSet>
+    <Images>
+        <ImageData id="img1" type="gif" data="R0lGODlhAQABAAAAACw="/>
+    </Images>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="480" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Chart uniquename="ChartObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220" charttype="column" dbtablename="sales" categorycolumn="quarter">
+                <Series column="amount" fill="image" image="img1"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>

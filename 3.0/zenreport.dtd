@@ -9,7 +9,7 @@
      Script elements (java_initialize, java_bind, java_end_bind) are optional: 3.0 writes only the scripts an owner has.
      The order stays the old writers' order (initialize, bind, end_bind). -->
 
-<!ELEMENT Zen (Version, reportTemplate, DataSet, Fonts, Pages)>
+<!ELEMENT Zen (Version, reportTemplate, DataSet, Images?, Fonts, Pages)>
 <!ATTLIST Zen
   type (Report) #REQUIRED
 >
@@ -26,6 +26,22 @@
 <!ELEMENT reportTemplate (java_initialize?, java_bind?)>
 
 <!ELEMENT DataSet (Table*)>
+
+<!-- Images (3.0, draft; nz-sdk/zreport-all#1223): the form's image table, the pictures a chart series
+     fills with (Series@fill image, Series@image). Optional; writers leave it out when no series uses a
+     picture and drop entries nothing uses. Each picture is stored once, however many series and charts
+     use it. ImageData: id an XML name unique in the form (e.g. img1), name a display name, type png or
+     jpeg, data the file's bytes in base64. Image is the image object's element, so the entries have
+     their own name. Image objects do not read this table (they keep wheretoread 1 and 2). -->
+<!ELEMENT Images (ImageData+)>
+
+<!ELEMENT ImageData EMPTY>
+<!ATTLIST ImageData
+  id   ID #REQUIRED
+  name CDATA #IMPLIED
+  type (png | jpeg) #REQUIRED
+  data CDATA #REQUIRED
+>
 
 <!ELEMENT Fonts (Font*)>
 
@@ -333,7 +349,7 @@
   linkcolumn        CDATA #IMPLIED
   outlinelevel      (1 | 2 | 3) #IMPLIED
   outlinetitle      CDATA #IMPLIED
-  charttype         (column | bar | line | area | pie | doughnut | combo | scatter) #IMPLIED
+  charttype         (column | bar | line | area | pie | doughnut | combo | scatter | surface) #IMPLIED
   chartsubtype      CDATA #IMPLIED
   markers           (0 | 1) #IMPLIED
   dbtablename       CDATA #IMPLIED
@@ -359,8 +375,30 @@
   axis2max          CDATA #IMPLIED
   axis2format       CDATA #IMPLIED
   valueaxis2title   CDATA #IMPLIED
+  chart3d           (0 | 1) #IMPLIED
+  rotx              NMTOKEN #IMPLIED
+  roty              NMTOKEN #IMPLIED
+  perspective       NMTOKEN #IMPLIED
+  depthpercent      NMTOKEN #IMPLIED
+  rightangleaxes    (0 | 1) #IMPLIED
+  heightpercent     NMTOKEN #IMPLIED
+  surfacebands      NMTOKEN #IMPLIED
+  chartstyle        (flat | vivid | soft | outline | gloss3d) #IMPLIED
+  chartstylename    CDATA #IMPLIED
+  colorset          (default | vivid | muted | deep | blues) #IMPLIED
+  barradius         NMTOKEN #IMPLIED
+  slicegap          NMTOKEN #IMPLIED
+  barshape          (box | cylinder | cone | pyramid) #IMPLIED
+  categoryaxislabeloffset   NMTOKEN #IMPLIED
+  categoryaxislabelrotation (auto | 0 | 45 | 90 | -45) #IMPLIED
+  categoryaxislabelskip     NMTOKEN #IMPLIED
+  categoryaxislabelposition (nextto | low | high | none) #IMPLIED
+  valueaxislabeloffset      NMTOKEN #IMPLIED
+  valueaxislabelposition    (nextto | low | high | none) #IMPLIED
+  legendoffset      NMTOKEN #IMPLIED
+  titleoffset       NMTOKEN #IMPLIED
 >
-<!-- Defaults: charttype column; chartsubtype clustered (column, bar), stacked (area), empty (line,
+<!-- Defaults:charttype column; chartsubtype clustered (column, bar), stacked (area), empty (line,
      pie, doughnut), percent only on column; markers 1; dbtablename the band's table; datashape wide;
      categorycolumn the table's first column; seriescolumn and valuecolumn (long shape) empty;
      summation_type 1; sortorder data (pie, doughnut: value); topn 5, 1-10, pie and doughnut only;
@@ -373,12 +411,45 @@
      categorycolumn is the X column, the value columns are Y, axismin/axismax/axisformat apply to Y and X
      is always automatic. -->
 
+<!-- 3D (3.0, draft; nz-sdk/zreport-all#1175): chart3d 1 draws column, bar, line (ribbon), area and pie
+     charts in 3D; doughnut, scatter and combo have no 3D and stay 2D. surface is always 3D (chart3d is
+     not needed); its grid is categories (X) by series (depth), at least two of each, and its colors are
+     value bands. chartsubtype depth (column only, 3D only) puts the series front to back; turning 3D
+     off makes it clustered. The view attributes are Excel's view3D with Excel's defaults:
+     rotx -90 to 90 (default 15), roty 0 to 359 (default 20), perspective 0 to 240 (default 30),
+     depthpercent 20 to 2000 (default 100), rightangleaxes 0 (1 turns perspective off). A 3D pie uses only
+     rotx 10 to 90 (tilt, default 30), roty (first slice angle, default 0) and heightpercent 10 to 500
+     (default 100). surfacebands (surface only) is auto (default: one band per value-axis tick) or 3 to 10.
+     Writers omit every view attribute that has its default. -->
+
+<!-- Style and labels (3.0, draft; nz-sdk/zreport-all#1192, #1193): chartstyle picks a style (absent:
+     the default style); gloss3d is for 3D charts only. chartstylename is the name of the user's own
+     style the values came from, for display only (drawing never reads it). colorset (default: the
+     style's) is the palette; blues is an ordinal set for up to 7 series. barradius 0 to 20 px (at most
+     25% of the bar width; bar charts), slicegap 0 to 6 px (pie, doughnut) and barshape (default box; 3D
+     column and bar) default to the style's values. Label distances categoryaxislabeloffset,
+     valueaxislabeloffset, legendoffset and titleoffset are 0 to 1000 percent of the usual gap (default
+     100; 0 touches). categoryaxislabelrotation (default auto; positive = rising to the right) and
+     categoryaxislabelskip (auto or 1 to n: show one label in n; default auto) set the category labels;
+     categoryaxislabelposition and valueaxislabelposition are nextto (default), low, high or none, as
+     Excel's tickLblPos. Writers omit each attribute that equals the style's value or the default; the
+     style comes first, then the Chart attribute, then the Series attribute. Engines that do not know
+     these attributes (no GetEngineInfo features.chartStyle, features.chart3d) draw a flat 2D chart. -->
+
 <!-- Series: settings of one series, at most 10. Wide shape: column is the value column and name its
      legend name (empty: the column name). Long shape: no column, name is a value of the series
      column whose color is set. color is a COLORREF; without it the palette color is used. Pie and
      doughnut use the first Series only. type (default column) is the series' kind in a combo chart;
      axis (default primary) puts it on the secondary value axis (column, line, combo). Writers omit
-     both when they are the default. -->
+     both when they are the default.
+     Series format (3.0, draft; nz-sdk/zreport-all#1192): fill solid, gradient or image. gradient linear
+     or radial; gradientcolors two or more COLORREFs separated by commas, from the base to the value end
+     (absent: the series color, then automatically lighter); gradientangle in degrees (90 = base to
+     value end). opacity 0 to 100 (the fill only). outlinewidth px (0 = none), outlinecolor a COLORREF
+     (absent: the series color), outlinetype 0 solid, 1 dashed, 2 dotted. shadow 0 or 1; shadowblur and
+     shadowdistance px, shadowangle degrees (90 = down), shadowcolor a COLORREF, shadowopacity 0 to 100.
+     image names an ImageData@id of the form's Images table (fill image); imagemode stretch, tile or
+     stack. Each attribute defaults to the chart style's value; writers omit it when equal. -->
 <!ELEMENT Series EMPTY>
 <!ATTLIST Series
   column CDATA #IMPLIED
@@ -386,6 +457,22 @@
   color  NMTOKEN #IMPLIED
   type   (column | line) #IMPLIED
   axis   (primary | secondary) #IMPLIED
+  fill           (solid | gradient | image) #IMPLIED
+  gradient       (linear | radial) #IMPLIED
+  gradientcolors CDATA #IMPLIED
+  gradientangle  NMTOKEN #IMPLIED
+  opacity        NMTOKEN #IMPLIED
+  outlinewidth   NMTOKEN #IMPLIED
+  outlinecolor   NMTOKEN #IMPLIED
+  outlinetype    (0 | 1 | 2) #IMPLIED
+  shadow         (0 | 1) #IMPLIED
+  shadowblur     NMTOKEN #IMPLIED
+  shadowdistance NMTOKEN #IMPLIED
+  shadowangle    NMTOKEN #IMPLIED
+  shadowcolor    NMTOKEN #IMPLIED
+  shadowopacity  NMTOKEN #IMPLIED
+  image          IDREF #IMPLIED
+  imagemode      (stretch | tile | stack) #IMPLIED
 >
 
 <!-- Line ends (3.0, draft; nz-sdk/zreport-all#1142): startarrow and endarrow on Line and Curve,
