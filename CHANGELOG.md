@@ -57,6 +57,15 @@ versions they touch.
   (nz-sdk/zreport-all#221, #826): positional arrays, a per-page style table and numbered images.
   Refers to page 1.0 for the shared parts; `scripts/jsonschema-check.py` resolves such `$ref`s
   to this repository's files.
+- page 1.0 and 2.0 (**draft**): charts, shapes, curves and line ends, as the engine writes them
+  since nz-sdk/zreport-all#1058, #1072, #1142, #1175, #1192 and #1193. 1.0: chart objects (obj 8,
+  every look field resolved: 3D view, style, series formats, axis labels, `images`), shapes
+  (obj 9), curves (obj 11), `linecap` · `startarrow` · `endarrow` · `name` on lines and `linecap`
+  on boxes and circles. 2.0 is layout version 5: chart, shape and curve styles and their object
+  entries; line, box and circle styles may end with the new fields. Object entries are matched
+  with `anyOf`, because a line with a name, a shape and a text entry have the same outline (the
+  style tells them apart). Samples `chart.json` and `shapes.json` are engine output of its CI
+  fixtures.
 - GitHub Pages site serving every schema at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`.
 - `data/1.0/zendata.dtd` (final): the data XML the engine reads next to a form
   (`<Zen type="Data">` → `Table@name` → `Record` → `Column@name`). `Column` fixes

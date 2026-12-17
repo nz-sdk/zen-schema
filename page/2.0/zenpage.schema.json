@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json",
   "title": "zReport engine page output (page JSON) 2.0, layout v2 — DRAFT",
-  "description": "Layout v2 of the engine's page output (nz-sdk/zreport-all#221, #826). It carries the same information as page 1.0, but objects are positional arrays without keys, and the fields other than coordinates (line, colour, font, alignment …) are written once per page in a styles table. An image source (src) appears once per page in the page's image list, and image objects point at its index. The styles table and the image list are per page, so each page stands alone. The output head has layout \"v2\". The engine encodes it as JSON or mpack; this schema applies to the decoded tree. The bundle head, page head, fonts, links, outline and adjustment are the same as in page 1.0 and are referenced from it. Coordinates are 96 DPI pixels; colours are COLORREF integers (0x00BBGGRR).",
+  "description": "Layout v2 of the engine's page output (nz-sdk/zreport-all#221, #826). It carries the same information as page 1.0, but objects are positional arrays without keys, and the fields other than coordinates (line, colour, font, alignment …) are written once per page in a styles table. An image source (src) appears once per page in the page's image list, and image objects point at its index. The styles table and the image list are per page, so each page stands alone. The output head has layout \"v2\". The engine encodes it as JSON or mpack; this schema applies to the decoded tree. The bundle head, page head, fonts, links, outline and adjustment are the same as in page 1.0 and are referenced from it. Coordinates are 96 DPI pixels; colours are COLORREF integers (0x00BBGGRR). This schema is layout version 5 (GetEngineInfo().pageLayouts.v2.version): 2 added the chart (obj 8, nz-sdk/zreport-all#1058), 3 its second value axis (#1072), 4 line ends and caps, shapes (obj 9) and curves (obj 11) (#1142), 5 the chart 3D, style and axis label fields and its images (#1175, #1192, #1193). Fields are only appended at the end of a kind's list; a reader ignores trailing fields it does not know and reads missing ones as absent.",
   "type": "object",
   "additionalProperties": false,
   "required": ["layout", "maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
@@ -67,28 +67,35 @@
         { "$ref": "#/$defs/circleStyle" },
         { "$ref": "#/$defs/imageStyle" },
         { "$ref": "#/$defs/cellStyle" },
-        { "$ref": "#/$defs/textStyle" }
+        { "$ref": "#/$defs/chartStyle" },
+        { "$ref": "#/$defs/shapeStyle" },
+        { "$ref": "#/$defs/textStyle" },
+        { "$ref": "#/$defs/curveStyle" }
       ]
     },
 
     "lineStyle": {
-      "title": "Line style [1, type, width, color]",
+      "title": "Line style [1, type, width, color, linecap?, startarrow?, endarrow?]",
+      "description": "linecap only when the form sets a cap or an end, startarrow and endarrow only with an end (#1142); a plain line keeps [1, type, width, color]",
       "type": "array",
       "minItems": 4,
-      "maxItems": 4,
+      "maxItems": 7,
       "prefixItems": [
         { "const": 1 },
         { "$ref": "#/$defs/lineType" },
         { "type": "integer", "description": "Width" },
-        { "$ref": "#/$defs/color", "description": "Line colour" }
+        { "$ref": "#/$defs/color", "description": "Line colour" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineEnd", "description": "Start end" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineEnd", "description": "End end" }
       ]
     },
 
     "boxStyle": {
-      "title": "Box style [2, type, width, round, color, bkcolor, trans, align]",
+      "title": "Box style [2, type, width, round, color, bkcolor, trans, align, linecap?]",
       "type": "array",
       "minItems": 8,
-      "maxItems": 8,
+      "maxItems": 9,
       "prefixItems": [
         { "const": 2 },
         { "$ref": "#/$defs/lineType", "description": "Border line style" },
@@ -97,15 +104,16 @@
         { "$ref": "#/$defs/color", "description": "Border colour" },
         { "$ref": "#/$defs/color", "description": "Fill colour" },
         { "type": "boolean", "description": "Whether to fill" },
-        { "type": "boolean", "description": "Whether the border is drawn inside" }
+        { "type": "boolean", "description": "Whether the border is drawn inside" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap", "description": "Only when not flat (#1142)" }
       ]
     },
 
     "circleStyle": {
-      "title": "Circle style [3, type, width, color, bkcolor, trans, align]",
+      "title": "Circle style [3, type, width, color, bkcolor, trans, align, linecap?]",
       "type": "array",
       "minItems": 7,
-      "maxItems": 7,
+      "maxItems": 8,
       "prefixItems": [
         { "const": 3 },
         { "$ref": "#/$defs/lineType" },
@@ -113,7 +121,8 @@
         { "$ref": "#/$defs/color" },
         { "$ref": "#/$defs/color" },
         { "type": "boolean" },
-        { "type": "boolean" }
+        { "type": "boolean" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap", "description": "Only when not flat (#1142)" }
       ]
     },
 
@@ -148,6 +157,103 @@
       ]
     },
 
+    "chartStyle": {
+      "title": "Chart style [8, charttype, chartsubtype, markers, charttitle, titlefont, legend, valuelabels, labelformat, axismin, axismax, axisformat, gridlines, categoryaxistitle, valueaxistitle, font, textcolor, trans, bkcolor, type, width, color, axis2min, axis2max, axis2format, valueaxis2title, chart3d, rotx, roty, perspective, depthpercent, rightangleaxes, heightpercent, surfacebands, chartstyle, colorset, barradius, slicegap, barshape, bevel, lighting, categoryaxislabeloffset, categoryaxislabelrotation, categoryaxislabelskip, categoryaxislabelposition, valueaxislabeloffset, valueaxislabelposition, legendoffset, titleoffset]",
+      "description": "The look of a chart (nz-sdk/zreport-all#1058), the same values and meaning as the keys of 1.0's chart object, in this order. axismin, axismax, axis2min and axis2max are null for automatic (for other kinds null means an absent key). Every field is resolved (#1192 S10)",
+      "type": "array",
+      "minItems": 49,
+      "maxItems": 49,
+      "prefixItems": [
+        { "const": 8 },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/charttype", "description": "charttype" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/chartsubtype", "description": "chartsubtype" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/markers", "description": "markers" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/charttitle", "description": "charttitle" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/titlefont", "description": "titlefont" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/legend", "description": "legend" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/valuelabels", "description": "valuelabels" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/labelformat", "description": "labelformat" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axismin", "description": "axismin" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axismax", "description": "axismax" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axisformat", "description": "axisformat" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/gridlines", "description": "gridlines" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categoryaxistitle", "description": "categoryaxistitle" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/valueaxistitle", "description": "valueaxistitle" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/font", "description": "font" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/textcolor", "description": "textcolor" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/trans", "description": "trans" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/bkcolor", "description": "bkcolor" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/type", "description": "type" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/width", "description": "width" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/color", "description": "color" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axis2min", "description": "axis2min" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axis2max", "description": "axis2max" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/axis2format", "description": "axis2format" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/valueaxis2title", "description": "valueaxis2title" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/chart3d", "description": "chart3d" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/rotx", "description": "rotx" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/roty", "description": "roty" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/perspective", "description": "perspective" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/depthpercent", "description": "depthpercent" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/rightangleaxes", "description": "rightangleaxes" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/heightpercent", "description": "heightpercent" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/surfacebands", "description": "surfacebands" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/chartstyle", "description": "chartstyle" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/colorset", "description": "colorset" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/barradius", "description": "barradius" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/slicegap", "description": "slicegap" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/barshape", "description": "barshape" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/bevel", "description": "bevel" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/lighting", "description": "lighting" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categoryaxislabeloffset", "description": "categoryaxislabeloffset" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categoryaxislabelrotation", "description": "categoryaxislabelrotation" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categoryaxislabelskip", "description": "categoryaxislabelskip" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categoryaxislabelposition", "description": "categoryaxislabelposition" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/valueaxislabeloffset", "description": "valueaxislabeloffset" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/valueaxislabelposition", "description": "valueaxislabelposition" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/legendoffset", "description": "legendoffset" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/titleoffset", "description": "titleoffset" }
+      ]
+    },
+
+    "shapeStyle": {
+      "title": "Shape style [9, type, width, color, bkcolor, trans, align, linecap, shapetype, direction?, tailx?, taily?]",
+      "description": "nz-sdk/zreport-all#1142. direction only for kinds with one, tailx and taily only for callouts; a callout has null in place of direction",
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 12,
+      "prefixItems": [
+        { "const": 9 },
+        { "$ref": "#/$defs/lineType" },
+        { "type": "integer" },
+        { "$ref": "#/$defs/color" },
+        { "$ref": "#/$defs/color" },
+        { "type": "boolean" },
+        { "type": "boolean" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/shapeObject/properties/shapetype" },
+        { "anyOf": [{ "$ref": "../1.0/zenpage.schema.json#/$defs/shapeObject/properties/direction" }, { "type": "null" }] },
+        { "type": ["number", "null"], "description": "tailx" },
+        { "type": ["number", "null"], "description": "taily" }
+      ]
+    },
+
+    "curveStyle": {
+      "title": "Curve style [11, type, width, color, linecap, startarrow, endarrow]",
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        { "const": 11 },
+        { "$ref": "#/$defs/lineType" },
+        { "type": "integer" },
+        { "$ref": "#/$defs/color" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineEnd" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/lineEnd" }
+      ]
+    },
+
     "textStyle": {
       "title": "Text style [10, type, font, align, color, width, spac, lspac, autolf]",
       "description": "Sign-off box text has no lspac or autolf in 1.0, so they are null here (converting back to 1.0 leaves the keys out)",
@@ -168,8 +274,8 @@
     },
 
     "object": {
-      "description": "[style index, …coordinates(, text | image index)]. Shape by style kind: line [s, x1, y1, x2, y2] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h], image [s, l, t, w, h, i, name?, column?], text [s, l, t, w, h, text]",
-      "oneOf": [
+      "description": "[style index, …coordinates(, text | image index | …extra)]. Shape by style kind: line [s, x1, y1, x2, y2, name?] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h], image [s, l, t, w, h, i, name?, column?], text [s, l, t, w, h, text], chart [s, l, t, w, h, name, categories, series, truncated, other, colors?, images?], shape [s, l, t, w, h, name], curve [s, l, t, w, h, name, points, bezier]. A line with a name, a shape and a text item have the same outline, so the kind is told by the style, not here (anyOf)",
+      "anyOf": [
         {
           "title": "Shape [s, a, b, c, d]",
           "description": "Line [s, x1, y1, x2, y2] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h]",
@@ -202,7 +308,58 @@
           "items": false
         },
         {
-          "title": "Text [s, l, t, w, h, text]",
+          "title": "Line with ends [s, x1, y1, x2, y2, name] (#1142)",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "string", "description": "The form object's uniquename" }
+          ]
+        },
+        {
+          "title": "Chart [s, l, t, w, h, name, categories, series, truncated, other, colors?, images?] (#1058, #1192)",
+          "description": "colors only for pie and doughnut, null when another chart has images; images only when a series fills with a picture",
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 12,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "type": "string", "description": "name" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/categories" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/series" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/truncated" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/other" },
+            { "anyOf": [{ "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/colors" }, { "type": "null" }] },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/images" }
+          ]
+        },
+        {
+          "title": "Curve [s, l, t, w, h, name, points, bezier] (#1142)",
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "type": "string", "description": "name" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/curveObject/properties/points" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/curveObject/properties/bezier" }
+          ]
+        },
+        {
+          "title": "Text [s, l, t, w, h, text], or shape [s, l, t, w, h, name] (#1142)",
           "type": "array",
           "minItems": 6,
           "maxItems": 6,
