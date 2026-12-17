@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: second-stage charts. Not taken from any real form.
+     - Chart1: a combo chart, columns for amount and a line on the secondary axis for rate, with the
+       secondary axis range, format and title.
+     - Chart2: a scatter chart with lines (X = width, Y = weight); X is always automatic. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="sales">month,amount,rate</Table>
+        <Table name="parts">width,weight</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="240" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Chart uniquename="ChartObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220" charttype="combo" chartsubtype="clustered" dbtablename="sales" categorycolumn="month" axis2min="0" axis2max="100" axis2format="0.0" valueaxis2title="Rate">
+                <Series column="amount" name="Amount"/>
+                <Series column="rate" name="Rate" type="line" axis="secondary"/>
+            </Chart>
+            <Chart uniquename="ChartObject2" objectrectleft="400" objectrecttop="40" objectrectwidth="354" objectrectheight="220" charttype="scatter" chartsubtype="lines" dbtablename="parts" categorycolumn="width" categoryaxistitle="Width" valueaxistitle="Weight">
+                <Series column="weight"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>

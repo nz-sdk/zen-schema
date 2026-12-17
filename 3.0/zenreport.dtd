@@ -43,7 +43,7 @@
 
 <!ELEMENT Pages (Page+)>
 
-<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign)*)>
+<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
@@ -301,6 +301,86 @@
   fixed_position (0 | 1) #REQUIRED
   row            NMTOKEN #REQUIRED
   uniquename     CDATA #REQUIRED
+>
+
+<!-- Chart (3.0, draft; nz-sdk/zreport-all#870): one chart drawn from one DataSet table. The band
+     it sits in sets the scope (whole table, per master record, per group); the scope is not stored.
+     Look attributes are the Box ones (no round). Chart attributes are optional; the default of each
+     is given in its comment. Words are used instead of codes, except summation_type (1 sum,
+     2 average, 3 max, 4 min, 5 count, as on Box). -->
+<!ELEMENT Chart (Series*, java_initialize?, java_bind?, java_end_bind?)>
+<!ATTLIST Chart
+  uniquename        CDATA #REQUIRED
+  mode              NMTOKEN #IMPLIED
+  objectrectleft    NMTOKEN #REQUIRED
+  objectrecttop     NMTOKEN #REQUIRED
+  objectrectwidth   NMTOKEN #REQUIRED
+  objectrectheight  NMTOKEN #REQUIRED
+  fixed_position    (0 | 1) #IMPLIED
+  transparent       (0 | 1) #IMPLIED
+  textcolor         NMTOKEN #IMPLIED
+  backgroundcolor   NMTOKEN #IMPLIED
+  font              NMTOKEN #IMPLIED
+  linewidth         NMTOKEN #IMPLIED
+  linetype          NMTOKEN #IMPLIED
+  linecolor         NMTOKEN #IMPLIED
+  linkurl           CDATA #IMPLIED
+  linkcolumn        CDATA #IMPLIED
+  outlinelevel      (1 | 2 | 3) #IMPLIED
+  outlinetitle      CDATA #IMPLIED
+  charttype         (column | bar | line | area | pie | doughnut | combo | scatter) #IMPLIED
+  chartsubtype      CDATA #IMPLIED
+  markers           (0 | 1) #IMPLIED
+  dbtablename       CDATA #IMPLIED
+  datashape         (wide | long) #IMPLIED
+  categorycolumn    CDATA #IMPLIED
+  seriescolumn      CDATA #IMPLIED
+  valuecolumn       CDATA #IMPLIED
+  summation_type    (1 | 2 | 3 | 4 | 5) #IMPLIED
+  sortorder         (data | value | name) #IMPLIED
+  topn              NMTOKEN #IMPLIED
+  charttitle        CDATA #IMPLIED
+  titlefont         NMTOKEN #IMPLIED
+  legend            (none | top | bottom | right) #IMPLIED
+  valuelabels       (0 | 1) #IMPLIED
+  labelformat       CDATA #IMPLIED
+  axisformat        CDATA #IMPLIED
+  axismin           CDATA #IMPLIED
+  axismax           CDATA #IMPLIED
+  gridlines         (0 | 1) #IMPLIED
+  categoryaxistitle CDATA #IMPLIED
+  valueaxistitle    CDATA #IMPLIED
+  axis2min          CDATA #IMPLIED
+  axis2max          CDATA #IMPLIED
+  axis2format       CDATA #IMPLIED
+  valueaxis2title   CDATA #IMPLIED
+>
+<!-- Defaults: charttype column; chartsubtype clustered (column, bar), stacked (area), empty (line,
+     pie, doughnut), percent only on column; markers 1; dbtablename the band's table; datashape wide;
+     categorycolumn the table's first column; seriescolumn and valuecolumn (long shape) empty;
+     summation_type 1; sortorder data (pie, doughnut: value); topn 5, 1-10, pie and doughnut only;
+     charttitle empty (no title); titlefont the bold default font; legend bottom (pie, doughnut:
+     right); valuelabels 0 (pie, doughnut: 1); labelformat and axisformat "#,##0" (formatmask
+     syntax); axismin and axismax empty = automatic; gridlines 1; axis titles empty.
+     Combo (bars and lines) and scatter (X and Y numbers): chartsubtype for scatter is empty (points) or
+     lines (points joined in X order). axis2min and axis2max (empty = automatic), axis2format ("#,##0")
+     and valueaxis2title belong to the secondary value axis, drawn while a series uses it. For scatter,
+     categorycolumn is the X column, the value columns are Y, axismin/axismax/axisformat apply to Y and X
+     is always automatic. -->
+
+<!-- Series: settings of one series, at most 10. Wide shape: column is the value column and name its
+     legend name (empty: the column name). Long shape: no column, name is a value of the series
+     column whose color is set. color is a COLORREF; without it the palette color is used. Pie and
+     doughnut use the first Series only. type (default column) is the series' kind in a combo chart;
+     axis (default primary) puts it on the secondary value axis (column, line, combo). Writers omit
+     both when they are the default. -->
+<!ELEMENT Series EMPTY>
+<!ATTLIST Series
+  column CDATA #IMPLIED
+  name   CDATA #IMPLIED
+  color  NMTOKEN #IMPLIED
+  type   (column | line) #IMPLIED
+  axis   (primary | secondary) #IMPLIED
 >
 
 <!ELEMENT text (#PCDATA)>

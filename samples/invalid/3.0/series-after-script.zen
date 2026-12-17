@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: Series children come before the chart's script elements. -->
+<!-- expect: Element Chart content does not follow the DTD -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Chart uniquename="ChartObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220">
+                <java_bind><![CDATA[]]></java_bind>
+                <Series column="amount"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>

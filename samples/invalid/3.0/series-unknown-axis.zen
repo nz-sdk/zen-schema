@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a series sits on the primary or the secondary value axis; there is no third. -->
+<!-- expect: Value "tertiary" for attribute axis of Series is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Chart uniquename="ChartObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220" charttype="combo">
+                <Series column="amount" axis="tertiary"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>
