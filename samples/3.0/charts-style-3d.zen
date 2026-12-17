@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: chart styles, axis labels, 3D charts and the form image table. Not taken from any real form.
+     - Images: one 4x4 checker PNG (img1), used by two series.
+     - Chart1: a 3D column chart with series front to back (depth), the gloss 3D style, a color set, cylinders,
+       a turned view, rotated and thinned category labels and moved label distances. Its series have a radial
+       gradient with a shadow, and a tiled picture fill with a dashed outline.
+     - Chart2: a 3D pie with tilt, start angle and height, slice gap and an image-stacked series.
+     - Chart3: a surface chart in long shape with five value bands and right-angle axes.
+     - Chart4: a 2D bar chart in a user style (outline base) with label positions, a value-label distance and a
+       translucent series. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="sales">quarter,dept,amount,target</Table>
+    </DataSet>
+    <Images>
+        <ImageData id="img1" name="checker" type="png" data="iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAGElEQVR42mNQrX3w//9/CMkAZwFJBpwyAKG5I/lNw2AEAAAAAElFTkSuQmCC"/>
+    </Images>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="480" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Chart uniquename="ChartObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="360" objectrectheight="220" charttype="column" chartsubtype="depth" dbtablename="sales" categorycolumn="quarter" chart3d="1" rotx="20" roty="35" perspective="45" depthpercent="150" chartstyle="gloss3d" colorset="vivid" barshape="cylinder" categoryaxislabeloffset="150" categoryaxislabelrotation="-45" categoryaxislabelskip="2" valueaxislabeloffset="50" legendoffset="0" titleoffset="200">
+                <Series column="amount" name="Actual" fill="gradient" gradient="radial" gradientcolors="14701082,16777215,8421504" gradientangle="45" shadow="1" shadowblur="8" shadowdistance="3" shadowangle="135" shadowcolor="0" shadowopacity="40"/>
+                <Series column="target" name="Target" fill="image" image="img1" imagemode="tile" outlinewidth="2" outlinecolor="0" outlinetype="1"/>
+            </Chart>
+            <Chart uniquename="ChartObject2" objectrectleft="400" objectrecttop="40" objectrectwidth="354" objectrectheight="220" charttype="pie" dbtablename="sales" categorycolumn="dept" chart3d="1" rotx="45" roty="90" heightpercent="200" chartstyle="soft" slicegap="4">
+                <Series column="amount" fill="image" image="img1" imagemode="stack" opacity="80"/>
+            </Chart>
+            <Chart uniquename="ChartObject3" objectrectleft="40" objectrecttop="280" objectrectwidth="360" objectrectheight="220" charttype="surface" dbtablename="sales" datashape="long" categorycolumn="quarter" seriescolumn="dept" valuecolumn="amount" chart3d="1" rightangleaxes="1" surfacebands="5" colorset="blues"/>
+            <Chart uniquename="ChartObject4" objectrectleft="400" objectrecttop="280" objectrectwidth="354" objectrectheight="220" charttype="bar" dbtablename="sales" categorycolumn="quarter" chartstyle="outline" chartstylename="Monthly report" colorset="deep" barradius="6" categoryaxislabelposition="low" categoryaxislabelrotation="auto" categoryaxislabelskip="auto" valueaxislabelposition="high" valueaxislabeloffset="300">
+                <Series column="amount" fill="solid" opacity="60" shadow="0"/>
+            </Chart>
+        </Page>
+    </Pages>
+</Zen>
