@@ -35,6 +35,16 @@ versions they touch.
   `lines`; `Chart` adds `axis2min`, `axis2max`, `axis2format` and `valueaxis2title` for the secondary
   value axis; `Series` adds `type` (`column` or `line`, in a combo) and `axis` (`primary` or
   `secondary`).
+- 3.0 (**draft**): shapes, curves and line ends (#11, nz-sdk/zreport-all#1142). `Page` takes two new
+  elements. `Shape` has `Circle`'s content and attributes plus `shapetype` (required: `triangle`,
+  `rtTriangle`, `diamond`, `pentagon`, `star5`, `rightArrow`, `leftRightArrow`,
+  `wedgeEllipseCallout`, `wedgeRoundRectCallout`, the Excel preset names), `direction`, `tailx`
+  and `taily` (callout tail). `Curve` has `Line`'s attributes without `linestyle` plus `points`
+  (required: 2 to 22 points from the box's top-left; first = start, last = end). `Line` and `Curve`
+  add `startarrow` and `endarrow` (`none`, `triangle`, `oval`, `diamond`, `arrow`, `stealth`,
+  `square`, `squareOpen`, `ovalOpen`, `halfArrow`, `bar`); `Line`, `Curve`, `Box`, `Circle` and
+  `Shape` add `linecap` (`flat`, `round`, `square`). All new attributes but `shapetype` and
+  `points` are optional; writers omit the defaults (`none`, `flat`).
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

@@ -43,7 +43,7 @@
 
 <!ELEMENT Pages (Page+)>
 
-<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart)*)>
+<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
@@ -175,6 +175,7 @@
   fontspacing       NMTOKEN #REQUIRED
   fontwidth         NMTOKEN #REQUIRED
   grouping_rules    NMTOKEN #REQUIRED
+  linecap           (flat | round | square) #IMPLIED
   linecolor         NMTOKEN #REQUIRED
   linespacing       NMTOKEN #IMPLIED
   linetype          NMTOKEN #REQUIRED
@@ -220,6 +221,7 @@
   fontspacing       NMTOKEN #REQUIRED
   fontwidth         NMTOKEN #REQUIRED
   grouping_rules    NMTOKEN #REQUIRED
+  linecap           (flat | round | square) #IMPLIED
   linecolor         NMTOKEN #REQUIRED
   linespacing       NMTOKEN #IMPLIED
   linetype          NMTOKEN #REQUIRED
@@ -282,7 +284,9 @@
 
 <!ELEMENT Line (java_initialize?, java_bind?, java_end_bind?)>
 <!ATTLIST Line
+  endarrow         (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   fixed_position   (0 | 1) #REQUIRED
+  linecap          (flat | round | square) #IMPLIED
   linecolor        NMTOKEN #REQUIRED
   linestyle        NMTOKEN #REQUIRED
   linetype         NMTOKEN #REQUIRED
@@ -292,6 +296,7 @@
   objectrectleft   NMTOKEN #REQUIRED
   objectrecttop    NMTOKEN #REQUIRED
   objectrectwidth  NMTOKEN #REQUIRED
+  startarrow       (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   uniquename       CDATA #REQUIRED
 >
 
@@ -381,6 +386,97 @@
   color  NMTOKEN #IMPLIED
   type   (column | line) #IMPLIED
   axis   (primary | secondary) #IMPLIED
+>
+
+<!-- Line ends (3.0, draft; nz-sdk/zreport-all#1142): startarrow and endarrow on Line and Curve,
+     linecap on Line, Curve, Box, Circle and Shape. Defaults none and flat; writers omit them when
+     they are the default. The start and end of a Line are the ends in the engine's order:
+     horizontal left to right, vertical top to bottom, linestyle 3 (/) top-right to bottom-left,
+     linestyle 4 (\) top-left to bottom-right. The end shape's size follows linewidth. Engines that
+     do not know these attributes (no GetEngineInfo features.shapes) draw a plain line. -->
+
+<!-- Shape (3.0, draft; nz-sdk/zreport-all#1142): one of nine preset shapes. Its
+     content and attributes are Circle's (text, data column, font, alignment, margins, fill, line,
+     links and bookmarks); the text sits in the box less the margins, for a callout in the body
+     without its tail. shapetype is the Excel preset name. direction (default: right for the
+     arrows, horizontal for leftRightArrow, up for triangle, bottomLeft for rtTriangle; omitted
+     when default) turns the shapes that have one: rightArrow right | left | up | down,
+     leftRightArrow horizontal | vertical, triangle up | down, rtTriangle (the right angle)
+     bottomLeft | bottomRight | topLeft | topRight. tailx and taily (callouts only, default -21 and
+     63) place the tail tip from the box centre in percent of the width and height (Excel adj1 and
+     adj2 / 1000). Rectangle, rounded rectangle and ellipse stay Box, Box with round, and Circle. -->
+<!ELEMENT Shape (text, calcoperation, formatmask, java_initialize?, java_bind?, java_end_bind?)>
+<!ATTLIST Shape
+  autotextlf        (0 | 1) #REQUIRED
+  backgroundcolor   NMTOKEN #REQUIRED
+  columnname        CDATA #REQUIRED
+  datatype          NMTOKEN #REQUIRED
+  dbtablename       CDATA #REQUIRED
+  direction         (right | left | up | down | horizontal | vertical | bottomLeft | bottomRight | topLeft | topRight) #IMPLIED
+  fixed_position    (0 | 1) #REQUIRED
+  font              NMTOKEN #REQUIRED
+  fontoption        NMTOKEN #REQUIRED
+  fontspacing       NMTOKEN #REQUIRED
+  fontwidth         NMTOKEN #REQUIRED
+  grouping_rules    NMTOKEN #REQUIRED
+  linecap           (flat | round | square) #IMPLIED
+  linecolor         NMTOKEN #REQUIRED
+  linespacing       NMTOKEN #IMPLIED
+  linetype          NMTOKEN #REQUIRED
+  linewidth         NMTOKEN #REQUIRED
+  linkcolumn        CDATA #IMPLIED
+  linkurl           CDATA #IMPLIED
+  margin_bottom     NMTOKEN #IMPLIED
+  margin_left       NMTOKEN #IMPLIED
+  margin_right      NMTOKEN #IMPLIED
+  margin_top        NMTOKEN #IMPLIED
+  mode              NMTOKEN #IMPLIED
+  newpage_out_label NMTOKEN #REQUIRED
+  objectrectheight  NMTOKEN #REQUIRED
+  objectrectleft    NMTOKEN #REQUIRED
+  objectrecttop     NMTOKEN #REQUIRED
+  objectrectwidth   NMTOKEN #REQUIRED
+  outlinelevel      (1 | 2 | 3) #IMPLIED
+  outlinetitle      CDATA #IMPLIED
+  overplusrcbottom  NMTOKEN #IMPLIED
+  overplusrcleft    NMTOKEN #IMPLIED
+  overplusrcright   NMTOKEN #IMPLIED
+  overplusrctop     NMTOKEN #IMPLIED
+  prior_label       CDATA #REQUIRED
+  shapetype         (triangle | rtTriangle | diamond | pentagon | star5 | rightArrow | leftRightArrow | wedgeEllipseCallout | wedgeRoundRectCallout) #REQUIRED
+  summation_type    NMTOKEN #REQUIRED
+  system_type       NMTOKEN #REQUIRED
+  tailx             NMTOKEN #IMPLIED
+  taily             NMTOKEN #IMPLIED
+  textalign         NMTOKEN #REQUIRED
+  textcolor         NMTOKEN #REQUIRED
+  transparent       (0 | 1) #REQUIRED
+  uniquename        CDATA #REQUIRED
+>
+
+<!-- Curve (3.0, draft; nz-sdk/zreport-all#1142): a smooth line through points.
+     points is "x,y x,y ...": 2 to 22 points in form units from the box's top-left corner, the first
+     the start and the last the end. The box (objectrect*) is the rectangle around all points;
+     moving the curve changes only the box. The curve passes through every point: uniform
+     Catmull-Rom (tension 0.5) as cubic Beziers, the end points repeated at both ends; the engine
+     computes the control points for the page JSON. Line attributes as on Line, without linestyle;
+     no fill and no links, like Line. -->
+<!ELEMENT Curve (java_initialize?, java_bind?, java_end_bind?)>
+<!ATTLIST Curve
+  endarrow         (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
+  fixed_position   (0 | 1) #REQUIRED
+  linecap          (flat | round | square) #IMPLIED
+  linecolor        NMTOKEN #REQUIRED
+  linetype         NMTOKEN #REQUIRED
+  linewidth        NMTOKEN #REQUIRED
+  mode             NMTOKEN #IMPLIED
+  objectrectheight NMTOKEN #REQUIRED
+  objectrectleft   NMTOKEN #REQUIRED
+  objectrecttop    NMTOKEN #REQUIRED
+  objectrectwidth  NMTOKEN #REQUIRED
+  points           CDATA #REQUIRED
+  startarrow       (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
+  uniquename       CDATA #REQUIRED
 >
 
 <!ELEMENT text (#PCDATA)>
