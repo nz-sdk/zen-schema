@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json",
   "title": "zReport engine page output (page JSON) 1.0 — DRAFT",
-  "description": "One bundle as returned by GetPageJSON(i), GetPageRangeJSON and MakeJSON. Written against engine 3.0.0+dev.fbcf12f. Key names follow PageKey in engine/BasicLib/PageWriter.h (54 keys). The json, json-bytes and mpack encodings carry the same tree. Coordinates and sizes are 96 DPI pixels; colours are Windows COLORREF integers (0x00BBGGRR).",
+  "description": "One bundle as returned by GetPageJSON(i), GetPageRangeJSON and MakeJSON. Written against engine 3.0.0+dev.fbcf12f; charts (obj 8, nz-sdk/zreport-all#1058, #1072, #1175, #1192, #1193), shapes and curves (obj 9 and 11) and line ends (#1142) added for GetEngineInfo().charts.version 3 and layout v2 version 5. Key names follow PageKey in engine/BasicLib/PageWriter.h. The json, json-bytes and mpack encodings carry the same tree. Coordinates and sizes are 96 DPI pixels; colours are Windows COLORREF integers (0x00BBGGRR).",
   "type": "object",
   "additionalProperties": false,
   "required": ["maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
@@ -19,6 +19,8 @@
     "px": { "type": "integer", "description": "96 DPI pixels" },
     "color": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "COLORREF 0x00BBGGRR (white is 16777215)" },
     "lineType": { "type": "integer", "description": "Line style: 0 solid, 1 dash, 2 dot, 3 dash-dot, 4 dash-dot-dot" },
+    "lineCap": { "enum": ["flat", "round", "square"], "description": "Line cap (nz-sdk/zreport-all#1142): canvas and PDF butt, round, square" },
+    "lineEnd": { "enum": ["none", "triangle", "oval", "diamond", "arrow", "stealth", "square", "squareOpen", "ovalOpen", "halfArrow", "bar"], "description": "Line end (#1142), at the first (start) or last (end) point" },
 
     "page": {
       "type": "object",
@@ -48,14 +50,17 @@
       "description": "One drawing unit; obj tells the kind. Tables (5) and sign-off boxes (7) never appear themselves: they are expanded into cell borders (6), boxes (2) and text (10).",
       "type": "object",
       "required": ["obj"],
-      "properties": { "obj": { "enum": [1, 2, 3, 4, 6, 10] } },
+      "properties": { "obj": { "enum": [1, 2, 3, 4, 6, 8, 9, 10, 11] } },
       "oneOf": [
         { "$ref": "#/$defs/lineObject" },
         { "$ref": "#/$defs/boxObject" },
         { "$ref": "#/$defs/circleObject" },
         { "$ref": "#/$defs/imageObject" },
         { "$ref": "#/$defs/cellObject" },
-        { "$ref": "#/$defs/textObject" }
+        { "$ref": "#/$defs/chartObject" },
+        { "$ref": "#/$defs/shapeObject" },
+        { "$ref": "#/$defs/textObject" },
+        { "$ref": "#/$defs/curveObject" }
       ]
     },
 
@@ -73,7 +78,11 @@
         "l": { "type": "number", "description": "Start x" },
         "t": { "type": "number", "description": "Start y" },
         "r": { "type": "number", "description": "End x" },
-        "b": { "type": "number", "description": "End y" }
+        "b": { "type": "number", "description": "End y" },
+        "linecap": { "$ref": "#/$defs/lineCap", "description": "Only when the form sets a cap or an end (#1142)" },
+        "startarrow": { "$ref": "#/$defs/lineEnd", "description": "End at (l, t). With endarrow and name, only when the form sets an end" },
+        "endarrow": { "$ref": "#/$defs/lineEnd", "description": "End at (r, b)" },
+        "name": { "type": "string", "description": "The form object's uniquename, with the ends" }
       }
     },
 
@@ -95,7 +104,8 @@
         "color": { "$ref": "#/$defs/color", "description": "Border colour" },
         "bkcolor": { "$ref": "#/$defs/color", "description": "Fill colour" },
         "trans": { "type": "boolean", "description": "Whether to fill (true = fill with bkcolor). The opposite of the form's 'transparent'" },
-        "align": { "type": "boolean", "description": "Whether the border is drawn inside the rectangle (true for boxes, false for sign-off box cells)" }
+        "align": { "type": "boolean", "description": "Whether the border is drawn inside the rectangle (true for boxes, false for sign-off box cells)" },
+        "linecap": { "$ref": "#/$defs/lineCap", "description": "Only when not flat (#1142)" }
       }
     },
 
@@ -116,7 +126,8 @@
         "color": { "$ref": "#/$defs/color", "description": "Border colour" },
         "bkcolor": { "$ref": "#/$defs/color", "description": "Fill colour" },
         "trans": { "type": "boolean", "description": "Whether to fill" },
-        "align": { "type": "boolean", "description": "Whether the border is drawn inside" }
+        "align": { "type": "boolean", "description": "Whether the border is drawn inside" },
+        "linecap": { "$ref": "#/$defs/lineCap", "description": "Only when not flat (#1142)" }
       }
     },
 
@@ -183,6 +194,172 @@
         "width": { "type": "integer", "description": "Character width in % (100 = normal)" },
         "spac": { "type": "integer", "description": "Letter spacing (form value)" },
         "lspac": { "type": "integer", "description": "Line spacing in % (100 = normal)" }
+      }
+    },
+
+    "chartObject": {
+      "title": "Chart (obj 8)",
+      "description": "ChartObject.cpp (nz-sdk/zreport-all#1058). The engine computes the data, not the layout: the chart plugin (@zreport/chart) draws it. Every look field is written resolved (style table, then <Chart>, then <Series> attributes; #1192 S10), so a reader needs no style table. Contract: engine/docs/output-format.md, chart section",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "charttype", "chartsubtype", "markers", "charttitle", "titlefont", "legend", "valuelabels", "labelformat", "axismin", "axismax", "axisformat", "gridlines", "categoryaxistitle", "valueaxistitle", "font", "textcolor", "trans", "bkcolor", "type", "width", "color", "axis2min", "axis2max", "axis2format", "valueaxis2title", "chart3d", "rotx", "roty", "perspective", "depthpercent", "rightangleaxes", "heightpercent", "surfacebands", "chartstyle", "colorset", "barradius", "slicegap", "barshape", "bevel", "lighting", "categoryaxislabeloffset", "categoryaxislabelrotation", "categoryaxislabelskip", "categoryaxislabelposition", "valueaxislabeloffset", "valueaxislabelposition", "legendoffset", "titleoffset", "name", "categories", "series", "truncated", "other"],
+      "properties": {
+        "obj": { "const": 8 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "charttype": { "enum": ["column", "bar", "line", "area", "pie", "doughnut", "combo", "scatter", "surface"] },
+        "chartsubtype": { "enum": ["", "clustered", "stacked", "percent", "depth", "lines"], "description": "depth: 3D column with the series one behind the other (#1175); lines: scatter joined in X order" },
+        "markers": { "enum": [0, 1] },
+        "charttitle": { "type": "string" },
+        "titlefont": { "type": "integer", "description": "A fonts[].key" },
+        "legend": { "enum": ["none", "top", "bottom", "right"] },
+        "valuelabels": { "enum": [0, 1] },
+        "labelformat": { "type": "string", "description": "Value label format (formatmask rules)" },
+        "axismin": { "type": ["number", "null"], "description": "null = automatic" },
+        "axismax": { "type": ["number", "null"], "description": "null = automatic" },
+        "axisformat": { "type": "string" },
+        "gridlines": { "enum": [0, 1] },
+        "categoryaxistitle": { "type": "string" },
+        "valueaxistitle": { "type": "string" },
+        "font": { "type": "integer", "description": "Axis, legend and value label font: a fonts[].key" },
+        "textcolor": { "$ref": "#/$defs/color" },
+        "trans": { "type": "boolean", "description": "Whether to fill the background (as a box)" },
+        "bkcolor": { "$ref": "#/$defs/color" },
+        "type": { "$ref": "#/$defs/lineType", "description": "Border line style" },
+        "width": { "type": "integer", "description": "Border width" },
+        "color": { "$ref": "#/$defs/color", "description": "Border colour" },
+        "axis2min": { "type": ["number", "null"], "description": "Second value axis (#1072), null = automatic" },
+        "axis2max": { "type": ["number", "null"] },
+        "axis2format": { "type": "string" },
+        "valueaxis2title": { "type": "string" },
+        "chart3d": { "enum": [0, 1], "description": "3D (#1175). Surface always 1; doughnut, scatter and combo always 0" },
+        "rotx": { "type": "integer", "minimum": -90, "maximum": 90, "description": "X rotation (pie: tilt 10..90)" },
+        "roty": { "type": "integer", "minimum": 0, "maximum": 359, "description": "Y rotation (pie: angle of the first slice)" },
+        "perspective": { "type": "integer", "minimum": 0, "maximum": 240 },
+        "depthpercent": { "type": "integer", "minimum": 20, "maximum": 2000 },
+        "rightangleaxes": { "enum": [0, 1] },
+        "heightpercent": { "type": "integer", "minimum": 10, "maximum": 500, "description": "3D pie height" },
+        "surfacebands": { "type": "integer", "minimum": 0, "maximum": 10, "description": "Surface value bands: 0 = automatic (the value axis ticks), else 3..10" },
+        "chartstyle": { "enum": ["", "flat", "vivid", "soft", "outline", "gloss3d"], "description": "The style (#1192), for display; the fields below and the series formats are already resolved" },
+        "colorset": { "enum": ["default", "vivid", "muted", "deep", "blues"], "description": "Already applied to series[].color and colors" },
+        "barradius": { "type": "number", "minimum": 0, "description": "Rounded value end of bars, px (at most 25% of the bar width when drawn)" },
+        "slicegap": { "type": "number", "minimum": 0, "description": "White line between pie and doughnut slices, px" },
+        "barshape": { "enum": ["box", "cylinder", "cone", "pyramid"], "description": "3D bars" },
+        "bevel": { "type": "number", "minimum": 0, "description": "3D top bevel, px; 0 in 2D" },
+        "lighting": { "enum": ["", "gloss"], "description": "3D lighting; gloss for the gloss3d style in 3D" },
+        "categoryaxislabeloffset": { "type": "integer", "minimum": 0, "maximum": 1000, "description": "Distance of the category axis labels, % (100 = the default gap; #1193)" },
+        "categoryaxislabelrotation": { "enum": ["auto", "0", "45", "90", "-45"], "description": "Up to the right is +" },
+        "categoryaxislabelskip": { "type": "integer", "minimum": 0, "description": "0 = automatic, n = every n-th label" },
+        "categoryaxislabelposition": { "enum": ["nextto", "low", "high", "none"] },
+        "valueaxislabeloffset": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "valueaxislabelposition": { "enum": ["nextto", "low", "high", "none"] },
+        "legendoffset": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "titleoffset": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "name": { "type": "string", "description": "The form object's uniquename" },
+        "categories": { "type": "array", "items": { "type": "string" }, "description": "Category names; a pie's or doughnut's \"other\" slice is \"\"; [] for scatter" },
+        "series": { "type": "array", "items": { "$ref": "#/$defs/chartSeries" } },
+        "truncated": { "enum": [0, 1], "description": "1: cut at 500 categories or 10 series" },
+        "other": { "enum": [0, 1], "description": "1: the last category is the pie's or doughnut's \"other\" slice" },
+        "colors": { "type": "array", "items": { "$ref": "#/$defs/color" }, "description": "Pie and doughnut only: one colour per category" },
+        "images": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "data"],
+            "properties": {
+              "type": { "enum": ["png", "jpeg"] },
+              "data": { "type": "string", "description": "base64" }
+            }
+          },
+          "description": "Only when a series fills with a picture: the pictures this chart's series use, by id (the form's <Images>, #1192 S8)"
+        }
+      }
+    },
+
+    "chartSeries": {
+      "title": "Chart series",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "color", "type", "axis", "values", "fill", "gradient", "gradientcolors", "gradientlighten", "gradientangle", "opacity", "outlinewidth", "outlinecolor", "outlinetype", "shadow", "shadowblur", "shadowdistance", "shadowangle", "shadowcolor", "shadowopacity", "image", "imagemode"],
+      "properties": {
+        "name": { "type": "string" },
+        "color": { "$ref": "#/$defs/color", "description": "After the colour set" },
+        "type": { "enum": ["column", "line"], "description": "Read for combo only" },
+        "axis": { "enum": ["primary", "secondary"] },
+        "values": { "type": "array", "items": { "type": ["number", "null"] }, "description": "Per category (scatter: per point); null = empty or not a number" },
+        "x": { "type": "array", "items": { "type": ["number", "null"] }, "description": "Scatter only: the X of each point" },
+        "fill": { "enum": ["solid", "gradient", "image"], "description": "Series format (#1192 S6), resolved. Pie and doughnut: series 0 formats every slice" },
+        "gradient": { "enum": ["linear", "radial"] },
+        "gradientcolors": { "type": "array", "items": { "$ref": "#/$defs/color" }, "description": "Base to value end; [] = automatic (series colour to OKLCH lightness + gradientlighten)" },
+        "gradientlighten": { "type": "number" },
+        "gradientangle": { "type": "number", "description": "Degrees, 90 = base to value end" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 100, "description": "Fill opacity" },
+        "outlinewidth": { "type": "number", "minimum": 0, "description": "px, 0 = none" },
+        "outlinecolor": { "$ref": "#/$defs/color", "description": "The series colour unless the form sets one" },
+        "outlinetype": { "enum": [0, 1, 2], "description": "0 solid, 1 dash, 2 dot" },
+        "shadow": { "enum": [0, 1], "description": "Shadow on the series marks" },
+        "shadowblur": { "type": "number", "minimum": 0 },
+        "shadowdistance": { "type": "number", "minimum": 0 },
+        "shadowangle": { "type": "number", "description": "Degrees, 90 = down" },
+        "shadowcolor": { "$ref": "#/$defs/color" },
+        "shadowopacity": { "type": "number", "minimum": 0, "maximum": 100 },
+        "image": { "type": "string", "description": "Picture id in the chart's images; \"\" = none" },
+        "imagemode": { "enum": ["stretch", "tile", "stack"] }
+      }
+    },
+
+    "shapeObject": {
+      "title": "Shape (obj 9)",
+      "description": "ShapeObject.cpp (nz-sdk/zreport-all#1142): border and fill; text inside follows as obj 10",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "bkcolor", "trans", "align", "linecap", "shapetype", "name"],
+      "properties": {
+        "obj": { "const": 9 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px", "description": "The box around the shape (a callout's body)" },
+        "h": { "$ref": "#/$defs/px" },
+        "type": { "$ref": "#/$defs/lineType" },
+        "width": { "type": "integer" },
+        "color": { "$ref": "#/$defs/color" },
+        "bkcolor": { "$ref": "#/$defs/color" },
+        "trans": { "type": "boolean", "description": "Whether to fill" },
+        "align": { "type": "boolean" },
+        "linecap": { "$ref": "#/$defs/lineCap" },
+        "shapetype": { "enum": ["triangle", "rtTriangle", "diamond", "pentagon", "star5", "rightArrow", "leftRightArrow", "wedgeEllipseCallout", "wedgeRoundRectCallout"], "description": "Excel preset geometry names" },
+        "direction": { "enum": ["up", "down", "left", "right", "bottomLeft", "bottomRight", "topLeft", "topRight", "horizontal", "vertical"], "description": "Only for kinds with a direction" },
+        "tailx": { "type": "number", "description": "Callouts only: tail tip from the box centre, % of the width" },
+        "taily": { "type": "number", "description": "Callouts only: % of the height" },
+        "name": { "type": "string" }
+      }
+    },
+
+    "curveObject": {
+      "title": "Curve (obj 11)",
+      "description": "CurveObject (nz-sdk/zreport-all#1142): a cubic Bezier through the points",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "linecap", "startarrow", "endarrow", "name", "points", "bezier"],
+      "properties": {
+        "obj": { "const": 11 },
+        "l": { "$ref": "#/$defs/px" },
+        "t": { "$ref": "#/$defs/px" },
+        "w": { "$ref": "#/$defs/px" },
+        "h": { "$ref": "#/$defs/px" },
+        "type": { "$ref": "#/$defs/lineType" },
+        "width": { "type": "integer" },
+        "color": { "$ref": "#/$defs/color" },
+        "linecap": { "$ref": "#/$defs/lineCap" },
+        "startarrow": { "$ref": "#/$defs/lineEnd" },
+        "endarrow": { "$ref": "#/$defs/lineEnd" },
+        "name": { "type": "string" },
+        "points": { "type": "array", "minItems": 4, "maxItems": 44, "items": { "type": "number" }, "description": "The points the curve passes, page coordinates [x0, y0, x1, y1, …], 2..22 points" },
+        "bezier": { "type": "array", "items": { "type": "number" }, "description": "[c1x, c1y, c2x, c2y, x, y] per segment (points − 1 segments), Catmull-Rom" }
       }
     },
 
