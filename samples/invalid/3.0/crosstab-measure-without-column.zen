@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a Measure names its value column. -->
+<!-- expect: Element Measure does not carry attribute column -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Crosstab uniquename="Crosstab1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="80" rowcolumns="dept" colcolumns="month">
+                <Measure summation_type="1"/>
+            </Crosstab>
+        </Page>
+    </Pages>
+</Zen>

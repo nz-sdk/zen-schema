@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: crosstab objects (Crosstab). Not taken from any real form.
+     - CrosstabSales: long shape in the title band over the whole table; two row keys and two column keys,
+       subtotals and totals, two measures (sum and count) with value names in a column beside the row headers,
+       empty cells as 0, all eight role templates.
+     - CrosstabMonths: wide shape in the summary band; one row key and three value columns (one per month),
+       descending rows, only the required attributes besides the shape, no templates (the engine uses its own). -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="sales">dept,team,year,month,amount,m01,m02,m03</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="160" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="sales" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+                <Band uniquename="SummaryBand1" mode="1" objectrectleft="40" objectrecttop="200" objectrectwidth="714" objectrectheight="120" fixed_position="1" bandtype="10" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="sales" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Crosstab uniquename="CrosstabSales" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="140" fixed_position="1" dbtablename="sales" datashape="long" rowcolumns="dept,team" colcolumns="year,month" rowsort="asc" colsort="data" rowsubtotal="1" colsubtotal="1" rowgrandtotal="1" colgrandtotal="1" subtotallabel="Subtotal" grandtotallabel="Total" repeatcolheader="1" repeatrowheader="1" pageorder="down" emptycell="zero" measurelabelpos="row" showwhen="col('amount') != ''">
+                <Measure column="amount" summation_type="1" formatmask="#,##0" label="Amount"/>
+                <Measure column="amount" summation_type="5" label="Count"/>
+                <TableCell uniquename="SalesCell1" role="corner" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="180" objectrectheight="40" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="15132390" font="1" textalign="31" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell2" role="colheader1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16248026" font="1" textalign="31" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell3" role="colheader2" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16248026" font="1" textalign="31" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell4" role="rowheader1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="90" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="15138790" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell5" role="rowheader2" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="90" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="15138790" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell6" role="value" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16777215" font="1" textalign="32" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell7" role="subtotal" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="13434879" font="1" textalign="32" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="SalesCell8" role="grandtotal" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="10079487" font="1" textalign="32" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0]]></formatmask>
+                </TableCell>
+                <java_bind><![CDATA[]]></java_bind>
+            </Crosstab>
+            <Crosstab uniquename="CrosstabMonths" objectrectleft="40" objectrecttop="200" objectrectwidth="714" objectrectheight="80" dbtablename="sales" datashape="wide" rowcolumns="dept" rowsort="desc">
+                <Value column="m01" name="Jan"/>
+                <Value column="m02" name="Feb"/>
+                <Value column="m03"/>
+            </Crosstab>
+        </Page>
+    </Pages>
+</Zen>

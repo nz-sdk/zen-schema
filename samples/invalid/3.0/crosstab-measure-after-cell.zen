@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: Measure children come before the TableCell templates. -->
+<!-- expect: Element Crosstab content does not follow the DTD -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Crosstab uniquename="Crosstab1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="80" rowcolumns="dept" colcolumns="month">
+                <TableCell uniquename="Cell1" role="value" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="70" objectrectheight="20" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="" columnname="" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0" linespacing="0" margin_left="2" margin_top="0" margin_right="2" margin_bottom="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+                <Measure column="amount"/>
+            </Crosstab>
+        </Page>
+    </Pages>
+</Zen>
