@@ -60,8 +60,9 @@
 <!ELEMENT Pages (Page+)>
 
 <!-- Conditional visibility (3.0, draft; nz-sdk/zreport-all#1324): showwhen and hidewhen on Page, Band, TableCell,
-     Box, Circle, Image, Line, Chart, Shape and Curve. showwhen = shown only while the condition is true; hidewhen =
-     hidden while it is true. Both may be set: hidden when showwhen is false or hidewhen is true. Absent = as before.
+     Box, Circle, Image, Line, Chart, Shape, Curve and Barcode. showwhen = shown only while the condition is true;
+     hidewhen = hidden while it is true. Both may be set: hidden when showwhen is false or hidewhen is true. Absent =
+     as before.
      The engine decides per output (per record for a data band) right before the target's java_bind, which still
      runs last and may change the result; a condition never shows what enable="0" or java_initialize hid.
      Not on Table, Sign or reportTemplate; on the TableCell children of a Sign the engine ignores it.
@@ -74,7 +75,7 @@
      col('column') uses the target's dbtablename (a band's table for a band); a Page condition must name the table.
      == and != compare like JavaScript ==; > >= < <= always compare as numbers and are false when either side is not
      a number. int(x) reads a base-10 integer like parseInt(x). Example: hidewhen="col('ORDER.STATUS') == '9'". -->
-<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve)*)>
+<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve | Barcode)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
@@ -599,6 +600,75 @@
   showwhen         CDATA #IMPLIED
   startarrow       (none | triangle | oval | diamond | arrow | stealth | square | squareOpen | ovalOpen | halfArrow | bar) #IMPLIED
   uniquename       CDATA #REQUIRED
+>
+
+<!-- Barcode (3.0, draft; nz-sdk/zreport-all#1338, #1399): one barcode or 2D symbol, encoded by zint
+     (libzint 2.16.0). The engine writes the resolved words and the value to the page output (obj 12)
+     and does not encode them (only its Excel output does); the drawing side encodes and draws.
+     Frame, name, position, link and condition attributes are Chart's (no border). All others are
+     optional; writers omit the defaults. Engines read an unknown word or an out-of-range value as
+     the default, like charts; engines that do not know Barcode (no GetEngineInfo features.barcode)
+     skip it.
+     - barcodetype: the zint symbology name in lower case without BARCODE_ (qrcode, code128, ean13,
+       ean8, upca, datamatrix, pdf417, aztec, gs1_128, maxicode, ean13_cc ...; default qrcode). The
+       list is taken from zint at run time (GetEngineInfo().barcode.types), so the DTD does not
+       enumerate it. Legacy zint names (eanx ...) are read but not offered.
+     - Value: columnname (with dbtablename; empty = the band's table) gives the record value; with no
+       column, text is the fixed value. No expressions; java_bind may change it (This.text, SetText).
+       An empty value draws nothing.
+     - primarytext / primarycolumn: the primary value (the linear part of a composite, the primary
+       message of MaxiCode modes 2 and 3), required by the eleven composite (_cc) types and MaxiCode
+       modes 2 and 3 and used only there; primarycolumn is a column of the same table and record.
+     - ecclevel (zint option_1), symbolsize (option_2) and barcodemode (option_3): words the type
+       accepts, e.g. QR ecclevel L | M | Q | H, PDF417 0-8, Aztec 10 | 23 | 36 | 50, Han Xin 1-4,
+       Grid Matrix 1-5; symbolsize auto (default) | QR version 1-40 | Data Matrix 10x10, 8x18 ... |
+       PDF417 columns; barcodemode Data Matrix auto | square | dmre, MaxiCode mode2-mode6 (default
+       mode4), QR normal | fullmulti. Empty or absent = the type's zint default.
+     - quietzone 1 (default) = zint's standard quiet zone, 0 = none.
+     - hrt: human-readable text below | above | none; default below for 1D types, always none for 2D
+       types; above is not available for EAN and UPC (read as below).
+     - font: a Fonts id for the human-readable text; only its name, bold and italic are used, zint
+       sizes the text to the module width.
+     - rotation 0 | 90 | 180 | 270, clockwise inside the box.
+     - textcolor (bars), backgroundcolor and transparent as on Box (default black on white, filled).
+     - fitmode fit (default: stretched to the box; 2D keeps its aspect ratio, centred) | module (a
+       fixed module width modulewidth, in mm with 0.01 steps, e.g. 0.33).
+     - gs1 1 = the value is GS1 data ([01]...); always 1 for GS1-only types (gs1_128, dbar_exp,
+       composites). -->
+<!ELEMENT Barcode (java_initialize?, java_bind?, java_end_bind?)>
+<!ATTLIST Barcode
+  uniquename        CDATA #REQUIRED
+  mode              NMTOKEN #IMPLIED
+  objectrectleft    NMTOKEN #REQUIRED
+  objectrecttop     NMTOKEN #REQUIRED
+  objectrectwidth   NMTOKEN #REQUIRED
+  objectrectheight  NMTOKEN #REQUIRED
+  fixed_position    (0 | 1) #IMPLIED
+  transparent       (0 | 1) #IMPLIED
+  textcolor         NMTOKEN #IMPLIED
+  backgroundcolor   NMTOKEN #IMPLIED
+  font              NMTOKEN #IMPLIED
+  linkurl           CDATA #IMPLIED
+  linkcolumn        CDATA #IMPLIED
+  outlinelevel      (1 | 2 | 3) #IMPLIED
+  outlinetitle      CDATA #IMPLIED
+  showwhen          CDATA #IMPLIED
+  hidewhen          CDATA #IMPLIED
+  barcodetype       NMTOKEN #IMPLIED
+  dbtablename       CDATA #IMPLIED
+  columnname        CDATA #IMPLIED
+  text              CDATA #IMPLIED
+  primarytext       CDATA #IMPLIED
+  primarycolumn     CDATA #IMPLIED
+  ecclevel          CDATA #IMPLIED
+  symbolsize        CDATA #IMPLIED
+  barcodemode       CDATA #IMPLIED
+  quietzone         (0 | 1) #IMPLIED
+  hrt               (none | below | above) #IMPLIED
+  rotation          (0 | 90 | 180 | 270) #IMPLIED
+  fitmode           (fit | module) #IMPLIED
+  modulewidth       NMTOKEN #IMPLIED
+  gs1               (0 | 1) #IMPLIED
 >
 
 <!ELEMENT text (#PCDATA)>

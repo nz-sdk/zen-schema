@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: a barcode turns only by quarter turns (0, 90, 180, 270). -->
+<!-- expect: Value "45" for attribute rotation of Barcode is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet/>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands/>
+            <Barcode uniquename="BarcodeObject1" objectrectleft="40" objectrecttop="40" objectrectwidth="190" objectrectheight="80" barcodetype="code128" text="ABC-12345" rotation="45"/>
+        </Page>
+    </Pages>
+</Zen>

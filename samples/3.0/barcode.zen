@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: barcode objects (Barcode). Not taken from any real form.
+     - BarcodeEan: EAN-13 with a fixed value and only the required attributes besides type and value.
+     - BarcodeCode128: Code 128 turned 90 degrees, a fixed module width of 0.25 mm, text below, a link.
+     - BarcodeComposite: an EAN-13 composite; the 2D part is GS1 data, the linear part a fixed primarytext.
+     - BarcodeDm: Data Matrix with DMRE (rectangular) sizes, no quiet zone, transparent background.
+     - BarcodeQr: a QR code per record from a column, error correction Q, shown only when the column is set.
+     - BarcodeMaxi: MaxiCode mode 2 per record; the primary message comes from primarycolumn, and a script. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="parcels">url,postal,message</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="TitleBand1" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="240" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="280" objectrectwidth="714" objectrectheight="120" fixed_position="1" bandtype="4" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="parcels" columnname="" sheetcolumnname="" parentbandname="" masterbandname="" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Barcode uniquename="BarcodeEan" objectrectleft="40" objectrecttop="40" objectrectwidth="190" objectrectheight="80" barcodetype="ean13" text="8801234567893"/>
+            <Barcode uniquename="BarcodeCode128" mode="1" objectrectleft="250" objectrecttop="40" objectrectwidth="60" objectrectheight="200" fixed_position="1" transparent="0" textcolor="0" backgroundcolor="16777215" font="1" linkurl="https://example.com/item/ABC-12345" barcodetype="code128" text="ABC-12345" hrt="below" rotation="90" fitmode="module" modulewidth="0.25"/>
+            <Barcode uniquename="BarcodeComposite" mode="1" objectrectleft="330" objectrecttop="40" objectrectwidth="220" objectrectheight="100" fixed_position="1" font="1" barcodetype="ean13_cc" text="[99]1234" primarytext="8801234567893" gs1="1"/>
+            <Barcode uniquename="BarcodeDm" mode="1" objectrectleft="570" objectrecttop="40" objectrectwidth="160" objectrectheight="60" fixed_position="1" transparent="1" textcolor="8388608" barcodetype="datamatrix" text="DM-0001" barcodemode="dmre" symbolsize="auto" quietzone="0"/>
+            <Barcode uniquename="BarcodeQr" mode="1" objectrectleft="40" objectrecttop="290" objectrectwidth="100" objectrectheight="100" fixed_position="1" barcodetype="qrcode" dbtablename="parcels" columnname="url" ecclevel="Q" hrt="none" showwhen="col('url') != ''"/>
+            <Barcode uniquename="BarcodeMaxi" mode="1" objectrectleft="160" objectrecttop="290" objectrectwidth="110" objectrectheight="100" fixed_position="1" barcodetype="maxicode" barcodemode="mode2" dbtablename="parcels" columnname="message" primarycolumn="postal">
+                <java_bind><![CDATA[]]></java_bind>
+            </Barcode>
+        </Page>
+    </Pages>
+</Zen>
