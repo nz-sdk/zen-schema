@@ -60,9 +60,9 @@
 <!ELEMENT Pages (Page+)>
 
 <!-- Conditional visibility (3.0, draft; nz-sdk/zreport-all#1324): showwhen and hidewhen on Page, Band, TableCell,
-     Box, Circle, Image, Line, Chart, Shape, Curve and Barcode. showwhen = shown only while the condition is true;
-     hidewhen = hidden while it is true. Both may be set: hidden when showwhen is false or hidewhen is true. Absent =
-     as before.
+     Box, Circle, Image, Line, Chart, Shape, Curve, Barcode and Crosstab. showwhen = shown only while the condition is
+     true; hidewhen = hidden while it is true. Both may be set: hidden when showwhen is false or hidewhen is true.
+     Absent = as before.
      The engine decides per output (per record for a data band) right before the target's java_bind, which still
      runs last and may change the result; a condition never shows what enable="0" or java_initialize hid.
      Not on Table, Sign or reportTemplate; on the TableCell children of a Sign the engine ignores it.
@@ -75,7 +75,7 @@
      col('column') uses the target's dbtablename (a band's table for a band); a Page condition must name the table.
      == and != compare like JavaScript ==; > >= < <= always compare as numbers and are false when either side is not
      a number. int(x) reads a base-10 integer like parseInt(x). Example: hidewhen="col('ORDER.STATUS') == '9'". -->
-<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve | Barcode)*)>
+<!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve | Barcode | Crosstab)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
@@ -187,6 +187,7 @@
   rightlinecolor    NMTOKEN #REQUIRED
   rightlinetype     NMTOKEN #REQUIRED
   rightlinewidth    NMTOKEN #REQUIRED
+  role              (corner | colheader1 | colheader2 | rowheader1 | rowheader2 | value | subtotal | grandtotal) #IMPLIED
   showwhen          CDATA #IMPLIED
   slashout          (0 | 1) #REQUIRED
   summation_type    NMTOKEN #REQUIRED
@@ -669,6 +670,85 @@
   fitmode           (fit | module) #IMPLIED
   modulewidth       NMTOKEN #IMPLIED
   gs1               (0 | 1) #IMPLIED
+>
+
+<!-- Crosstab (3.0, draft; nz-sdk/zreport-all#1339, #1446): a cross table that groups the rows of one
+     DataSet table by row keys and column keys and summarizes values in the cells. The engine lays it
+     out into ordinary table cells (page obj 6 + obj 10), so the page output gets no new object kind.
+     Placed in a title, summary, group header/footer or master data band, which sets its range (the
+     whole table, the group's rows or the master record's detail rows); elsewhere it is not drawn.
+     Its width is the width it may use; its height is only the design-time sample: the output grows
+     down with the data. Frame, name and condition attributes are Chart's; all others are optional
+     and writers omit the defaults. Engines read an unknown word or an out-of-range value as the
+     default; engines that do not know Crosstab (no GetEngineInfo features.crosstab) skip it.
+     - dbtablename: the DataSet table (empty = the band's table).
+     - datashape long (default: row key, column key and value columns) | wide (row keys and several
+       value columns, one per Value child; no column keys and no column subtotal).
+     - rowcolumns, colcolumns: 1 or 2 key columns, comma-separated, outer level first. colcolumns is
+       required for long and unused for wide.
+     - rowsort, colsort: asc (default) | desc | data (first appearance).
+     - rowsubtotal, colsubtotal (default 1): a subtotal after each outer-level group, only with two
+       key columns. rowgrandtotal, colgrandtotal (default 1): the total row and column at the end.
+     - subtotallabel, grandtotallabel: header texts of subtotals and totals; the designer always
+       writes them (locale default), the engine uses its language file when one is empty.
+     - repeatcolheader, repeatrowheader (default 1): repeat the column headers on every following
+       page and the row headers on every horizontal slice.
+     - pageorder down (default): all rows of a slice first, then the next slice on a new page;
+       across is reserved and read as down.
+     - emptycell blank (default) | zero (sum and count cells with no rows show 0).
+     - measurelabelpos header (default: a value-name row below the column headers) | row (a
+       value-name column right of the row headers); used only with two or more measures.
+     - Measure (1-3, long; the 4th and later are ignored): column, summation_type 0 none | 1 sum
+       (default) | 2 average | 3 maximum | 4 minimum | 5 count, formatmask (empty = the value
+       cell's) and label (the value name; empty = the column name). Several measures stack top to
+       bottom in one cell.
+     - Value (wide only, in column order): column and name (the column header; empty = the column
+       name).
+     - TableCell children are the cell templates, one per role (corner, colheader1, colheader2,
+       rowheader1, rowheader2, value, subtotal, grandtotal); a missing role uses the value cell's
+       look. Their size sets the fixed column widths and row heights. -->
+<!ELEMENT Crosstab (Measure*, Value*, TableCell*, java_initialize?, java_bind?, java_end_bind?)>
+<!ATTLIST Crosstab
+  uniquename        CDATA #REQUIRED
+  mode              NMTOKEN #IMPLIED
+  objectrectleft    NMTOKEN #REQUIRED
+  objectrecttop     NMTOKEN #REQUIRED
+  objectrectwidth   NMTOKEN #REQUIRED
+  objectrectheight  NMTOKEN #REQUIRED
+  fixed_position    (0 | 1) #IMPLIED
+  showwhen          CDATA #IMPLIED
+  hidewhen          CDATA #IMPLIED
+  dbtablename       CDATA #IMPLIED
+  datashape         (long | wide) #IMPLIED
+  rowcolumns        CDATA #IMPLIED
+  colcolumns        CDATA #IMPLIED
+  rowsort           (asc | desc | data) #IMPLIED
+  colsort           (asc | desc | data) #IMPLIED
+  rowsubtotal       (0 | 1) #IMPLIED
+  colsubtotal       (0 | 1) #IMPLIED
+  rowgrandtotal     (0 | 1) #IMPLIED
+  colgrandtotal     (0 | 1) #IMPLIED
+  subtotallabel     CDATA #IMPLIED
+  grandtotallabel   CDATA #IMPLIED
+  repeatcolheader   (0 | 1) #IMPLIED
+  repeatrowheader   (0 | 1) #IMPLIED
+  pageorder         (down | across) #IMPLIED
+  emptycell         (blank | zero) #IMPLIED
+  measurelabelpos   (header | row) #IMPLIED
+>
+
+<!ELEMENT Measure EMPTY>
+<!ATTLIST Measure
+  column            CDATA #REQUIRED
+  summation_type    (0 | 1 | 2 | 3 | 4 | 5) #IMPLIED
+  formatmask        CDATA #IMPLIED
+  label             CDATA #IMPLIED
+>
+
+<!ELEMENT Value EMPTY>
+<!ATTLIST Value
+  column            CDATA #REQUIRED
+  name              CDATA #IMPLIED
 >
 
 <!ELEMENT text (#PCDATA)>

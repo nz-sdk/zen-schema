@@ -81,6 +81,18 @@ versions they touch.
   type), `quietzone` (`0`, `1`), `hrt` (`none`, `below`, `above`), `rotation` (`0`, `90`, `180`,
   `270`), `fitmode` (`fit`, `module`), `modulewidth` (mm, 0.01 steps) and `gs1` (`0`, `1`).
   `showwhen` and `hidewhen` apply to it too.
+- 3.0 (**draft**): crosstab objects (nz-sdk/zreport-all#1339, #1446, #1455). `Page` takes a new
+  `Crosstab` element with `Chart`'s frame, name and condition attributes and optional script
+  children, plus the optional attributes `dbtablename`, `datashape` (`long`, `wide`),
+  `rowcolumns` and `colcolumns` (1–2 key columns, comma-separated), `rowsort` and `colsort`
+  (`asc`, `desc`, `data`), `rowsubtotal`, `colsubtotal`, `rowgrandtotal`, `colgrandtotal`,
+  `subtotallabel`, `grandtotallabel`, `repeatcolheader`, `repeatrowheader`, `pageorder` (`down`;
+  `across` reserved), `emptycell` (`blank`, `zero`) and `measurelabelpos` (`header`, `row`). Its
+  children are `Measure` (`column`, `summation_type` 0–5, `formatmask`, `label`), `Value` (wide
+  shape: `column`, `name`) and `TableCell` cell templates, which take a new optional `role`
+  attribute (`corner`, `colheader1`, `colheader2`, `rowheader1`, `rowheader2`, `value`,
+  `subtotal`, `grandtotal`). The engine lays a crosstab out into ordinary table cells, so the page
+  schemas do not change.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
