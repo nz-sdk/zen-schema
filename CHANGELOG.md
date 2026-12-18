@@ -71,6 +71,16 @@ versions they touch.
   joined by either `||` or `&&` (grammar in the DTD comment above `Page`; the engine contract is
   `engine/docs/design/conditional-visibility.md` in nz-sdk/zreport-all). `Table`, `Sign` and
   `reportTemplate` take neither. The DTD checks only that the value is text.
+- 3.0 (**draft**): barcode and QR code objects (#19, nz-sdk/zreport-all#1338, #1399, #1402,
+  #1418). `Page` takes a new `Barcode` element with `Chart`'s frame, link, bookmark and condition
+  attributes (no border) and optional script children, plus the optional attributes
+  `barcodetype` (the zint symbology name in lower case, e.g. `qrcode`, `code128`, `ean13`,
+  `ean13_cc`; not enumerated, the engine takes the list from zint), `dbtablename`, `columnname`,
+  `text` (fixed value when no column), `primarytext` and `primarycolumn` (the primary value of
+  composites and MaxiCode modes 2 and 3), `ecclevel`, `symbolsize` and `barcodemode` (words per
+  type), `quietzone` (`0`, `1`), `hrt` (`none`, `below`, `above`), `rotation` (`0`, `90`, `180`,
+  `270`), `fitmode` (`fit`, `module`), `modulewidth` (mm, 0.01 steps) and `gs1` (`0`, `1`).
+  `showwhen` and `hidewhen` apply to it too.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
@@ -92,6 +102,12 @@ versions they touch.
   with `anyOf`, because a line with a name, a shape and a text entry have the same outline (the
   style tells them apart). Samples `chart.json` and `shapes.json` are engine output of its CI
   fixtures.
+- page 1.0 and 2.0 (**draft**): barcodes (obj 12, #19, nz-sdk/zreport-all#1399). 1.0: the
+  barcode object with the resolved words, the value (`text`), `name`, and `column` and `primary`
+  when present (with `primary`, `column` is always there). 2.0 is layout version 6: the barcode
+  style `[12, barcodetype … gs1]` and the object entry `[s, l, t, w, h, text, name, column?,
+  primary?]`. The engine writes the value without encoding it. Samples `barcode.json` are engine
+  output (`3.0.0+dev.c595faf`, WASM) of `samples/3.0/barcode.zen`.
 - GitHub Pages site serving every schema at `https://nz-sdk.github.io/zen-schema/<version>/zenreport.dtd`.
 - `data/1.0/zendata.dtd` (final): the data XML the engine reads next to a form
   (`<Zen type="Data">` → `Table@name` → `Record` → `Column@name`). `Column` fixes

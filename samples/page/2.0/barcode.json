@@ -1,0 +1,230 @@
+{
+ "layout": "v2",
+ "maxpage": 1,
+ "maxtempfile": 1,
+ "issign": false,
+ "uniquefilename": "",
+ "largepages": false,
+ "page": [
+  {
+   "name": "Page1",
+   "no": 1,
+   "id": 9,
+   "orientation": 1,
+   "type": 0,
+   "width": 794,
+   "height": 1123,
+   "l": 0,
+   "t": 0,
+   "r": 0,
+   "b": 0,
+   "styles": [
+    [
+     12,
+     "ean13",
+     "",
+     "",
+     "",
+     1,
+     "below",
+     1,
+     0,
+     0,
+     16777215,
+     true,
+     "fit",
+     0,
+     0
+    ],
+    [
+     12,
+     "code128",
+     "",
+     "",
+     "",
+     1,
+     "below",
+     1,
+     90,
+     0,
+     16777215,
+     true,
+     "module",
+     0.25,
+     0
+    ],
+    [
+     12,
+     "ean13_cc",
+     "",
+     "",
+     "",
+     1,
+     "below",
+     1,
+     0,
+     0,
+     16777215,
+     true,
+     "fit",
+     0,
+     1
+    ],
+    [
+     12,
+     "datamatrix",
+     "",
+     "auto",
+     "dmre",
+     0,
+     "none",
+     1,
+     0,
+     8388608,
+     16777215,
+     false,
+     "fit",
+     0,
+     0
+    ],
+    [
+     12,
+     "qrcode",
+     "Q",
+     "auto",
+     "normal",
+     1,
+     "none",
+     1,
+     0,
+     0,
+     16777215,
+     true,
+     "fit",
+     0,
+     0
+    ],
+    [
+     12,
+     "maxicode",
+     "",
+     "",
+     "mode2",
+     1,
+     "none",
+     1,
+     0,
+     0,
+     16777215,
+     true,
+     "fit",
+     0,
+     0
+    ]
+   ],
+   "object": [
+    [
+     0,
+     40,
+     40,
+     190,
+     80,
+     "8801234567893",
+     "BarcodeEan"
+    ],
+    [
+     1,
+     250,
+     40,
+     60,
+     200,
+     "ABC-12345",
+     "BarcodeCode128"
+    ],
+    [
+     2,
+     330,
+     40,
+     220,
+     100,
+     "[99]1234",
+     "BarcodeComposite",
+     "",
+     "8801234567893"
+    ],
+    [
+     3,
+     570,
+     40,
+     160,
+     60,
+     "DM-0001",
+     "BarcodeDm"
+    ],
+    [
+     4,
+     40,
+     290,
+     100,
+     100,
+     "https://example.com/p/0001",
+     "BarcodeQr",
+     "parcels.url"
+    ],
+    [
+     5,
+     160,
+     290,
+     110,
+     100,
+     "Parcel 0001",
+     "BarcodeMaxi",
+     "parcels.message",
+     "152382802000000"
+    ],
+    [
+     4,
+     40,
+     410,
+     100,
+     100,
+     "https://example.com/p/0002",
+     "BarcodeQr",
+     "parcels.url"
+    ],
+    [
+     5,
+     160,
+     410,
+     110,
+     100,
+     "Parcel 0002",
+     "BarcodeMaxi",
+     "parcels.message",
+     "152382802000000"
+    ]
+   ],
+   "fonts": [
+    {
+     "key": 1,
+     "name": "Arial",
+     "height": 9,
+     "weight": 400,
+     "italic": false,
+     "under": false,
+     "strike": false
+    }
+   ],
+   "image": [],
+   "links": [
+    {
+     "l": 250,
+     "t": 40,
+     "w": 60,
+     "h": 200,
+     "uri": "https://example.com/item/ABC-12345"
+    }
+   ]
+  }
+ ]
+}

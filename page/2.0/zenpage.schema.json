@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json",
   "title": "zReport engine page output (page JSON) 2.0, layout v2 — DRAFT",
-  "description": "Layout v2 of the engine's page output (nz-sdk/zreport-all#221, #826). It carries the same information as page 1.0, but objects are positional arrays without keys, and the fields other than coordinates (line, colour, font, alignment …) are written once per page in a styles table. An image source (src) appears once per page in the page's image list, and image objects point at its index. The styles table and the image list are per page, so each page stands alone. The output head has layout \"v2\". The engine encodes it as JSON or mpack; this schema applies to the decoded tree. The bundle head, page head, fonts, links, outline and adjustment are the same as in page 1.0 and are referenced from it. Coordinates are 96 DPI pixels; colours are COLORREF integers (0x00BBGGRR). This schema is layout version 5 (GetEngineInfo().pageLayouts.v2.version): 2 added the chart (obj 8, nz-sdk/zreport-all#1058), 3 its second value axis (#1072), 4 line ends and caps, shapes (obj 9) and curves (obj 11) (#1142), 5 the chart 3D, style and axis label fields and its images (#1175, #1192, #1193). Fields are only appended at the end of a kind's list; a reader ignores trailing fields it does not know and reads missing ones as absent.",
+  "description": "Layout v2 of the engine's page output (nz-sdk/zreport-all#221, #826). It carries the same information as page 1.0, but objects are positional arrays without keys, and the fields other than coordinates (line, colour, font, alignment …) are written once per page in a styles table. An image source (src) appears once per page in the page's image list, and image objects point at its index. The styles table and the image list are per page, so each page stands alone. The output head has layout \"v2\". The engine encodes it as JSON or mpack; this schema applies to the decoded tree. The bundle head, page head, fonts, links, outline and adjustment are the same as in page 1.0 and are referenced from it. Coordinates are 96 DPI pixels; colours are COLORREF integers (0x00BBGGRR). This schema is layout version 6 (GetEngineInfo().pageLayouts.v2.version): 2 added the chart (obj 8, nz-sdk/zreport-all#1058), 3 its second value axis (#1072), 4 line ends and caps, shapes (obj 9) and curves (obj 11) (#1142), 5 the chart 3D, style and axis label fields and its images (#1175, #1192, #1193), 6 the barcode (obj 12, #1399). Fields are only appended at the end of a kind's list; a reader ignores trailing fields it does not know and reads missing ones as absent.",
   "type": "object",
   "additionalProperties": false,
   "required": ["layout", "maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
@@ -70,7 +70,8 @@
         { "$ref": "#/$defs/chartStyle" },
         { "$ref": "#/$defs/shapeStyle" },
         { "$ref": "#/$defs/textStyle" },
-        { "$ref": "#/$defs/curveStyle" }
+        { "$ref": "#/$defs/curveStyle" },
+        { "$ref": "#/$defs/barcodeStyle" }
       ]
     },
 
@@ -273,8 +274,33 @@
       ]
     },
 
+    "barcodeStyle": {
+      "title": "Barcode style [12, barcodetype, ecclevel, symbolsize, barcodemode, quietzone, hrt, font, rotation, color, bkcolor, trans, fitmode, modulewidth, gs1]",
+      "description": "nz-sdk/zreport-all#1399. The same values and meaning as the keys of 1.0's barcode object, in this order, resolved",
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "prefixItems": [
+        { "const": 12 },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/barcodetype", "description": "barcodetype" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/ecclevel", "description": "ecclevel" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/symbolsize", "description": "symbolsize" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/barcodemode", "description": "barcodemode" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/quietzone", "description": "quietzone" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/hrt", "description": "hrt" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/font", "description": "font" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/rotation", "description": "rotation" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/color", "description": "color" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/bkcolor", "description": "bkcolor" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/trans", "description": "trans" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/fitmode", "description": "fitmode" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/modulewidth", "description": "modulewidth" },
+        { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/gs1", "description": "gs1" }
+      ]
+    },
+
     "object": {
-      "description": "[style index, …coordinates(, text | image index | …extra)]. Shape by style kind: line [s, x1, y1, x2, y2, name?] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h], image [s, l, t, w, h, i, name?, column?], text [s, l, t, w, h, text], chart [s, l, t, w, h, name, categories, series, truncated, other, colors?, images?], shape [s, l, t, w, h, name], curve [s, l, t, w, h, name, points, bezier]. A line with a name, a shape and a text item have the same outline, so the kind is told by the style, not here (anyOf)",
+      "description": "[style index, …coordinates(, text | image index | …extra)]. Shape by style kind: line [s, x1, y1, x2, y2, name?] (numbers), table cell [s, l, t, r, b], box and circle [s, l, t, w, h], image [s, l, t, w, h, i, name?, column?], text [s, l, t, w, h, text], chart [s, l, t, w, h, name, categories, series, truncated, other, colors?, images?], shape [s, l, t, w, h, name], curve [s, l, t, w, h, name, points, bezier], barcode [s, l, t, w, h, text, name, column?, primary?]. A line with a name, a shape and a text item have the same outline, so the kind is told by the style, not here (anyOf)",
       "anyOf": [
         {
           "title": "Shape [s, a, b, c, d]",
@@ -340,6 +366,24 @@
             { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/other" },
             { "anyOf": [{ "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/colors" }, { "type": "null" }] },
             { "$ref": "../1.0/zenpage.schema.json#/$defs/chartObject/properties/images" }
+          ]
+        },
+        {
+          "title": "Barcode [s, l, t, w, h, text, name, column?, primary?] (#1399)",
+          "description": "column only when bound, or \"\" before primary; primary only for composites and MaxiCode modes 2 and 3",
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 9,
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "#/$defs/px" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/text", "description": "text" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/name", "description": "name" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/column", "description": "column" },
+            { "$ref": "../1.0/zenpage.schema.json#/$defs/barcodeObject/properties/primary", "description": "primary" }
           ]
         },
         {
