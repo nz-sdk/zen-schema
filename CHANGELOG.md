@@ -109,6 +109,10 @@ versions they touch.
   with no detail rows. `emptypage="1"` skips pages with no data: no detail rows with a
   master-detail, otherwise no data band rows; subreport pages count too. `0` or absent keeps the
   current behaviour.
+- 3.0 (**draft**): `TableCell` takes an optional `sumformula` (nz-sdk/zreport-all#1611). On a
+  total cell it replaces the cell's own total: `SUM(table.column)`, `table.column`, numbers,
+  `+ - * /`, unary sign and parentheses, e.g. `SUM(t1.c) + t2.c`. An empty or unreadable formula
+  counts as absent.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

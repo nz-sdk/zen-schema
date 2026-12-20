@@ -152,6 +152,10 @@
   uniquename     CDATA #IMPLIED
 >
 
+<!-- Total-cell formula (3.0, draft; nz-sdk/zreport-all#1611): sumformula on a total cell (summation_type sum)
+     replaces the cell's own total. Grammar: SUM(table.column), table.column, numbers, + - * /, unary sign and
+     parentheses, e.g. "SUM(t1.c) + t2.c". An empty or unreadable formula counts as absent: the cell prints its
+     own total and the engine reports FORM_SUMFORMULA_INVALID. -->
 <!ELEMENT TableCell (text, calcoperation, formatmask, java_initialize?, java_bind?, java_end_bind?)>
 <!ATTLIST TableCell
   autotextlf        (0 | 1) #REQUIRED
@@ -202,6 +206,7 @@
   role              (corner | colheader1 | colheader2 | rowheader1 | rowheader2 | value | subtotal | grandtotal) #IMPLIED
   showwhen          CDATA #IMPLIED
   slashout          (0 | 1) #REQUIRED
+  sumformula        CDATA #IMPLIED
   summation_type    NMTOKEN #REQUIRED
   system_type       NMTOKEN #REQUIRED
   textalign         NMTOKEN #REQUIRED
