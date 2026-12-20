@@ -104,6 +104,11 @@ versions they touch.
 - 3.0 (**draft**): `Band` takes an optional `masterrepeat` (`0`, `1`; nz-sdk/zreport-all#1603).
   On a detail data header band (`bandtype` 3), `1` prints the header again for every master row,
   even on the same page; `0` or absent keeps the current behaviour.
+- 3.0 (**draft**): `Band` takes an optional `emptydetail` and `Page` an optional `emptypage`
+  (`0`, `1`; nz-sdk/zreport-all#1644). On a master data band, `emptydetail="1"` skips master rows
+  with no detail rows. `emptypage="1"` skips pages with no data: no detail rows with a
+  master-detail, otherwise no data band rows; subreport pages count too. `0` or absent keeps the
+  current behaviour.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
