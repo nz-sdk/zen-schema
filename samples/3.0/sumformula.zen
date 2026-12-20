@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: a total cell (summation_type 1, sum) with sumformula (nz-sdk/zreport-all#1611).
+     The formula adds a column total of one table to a value of another and replaces the cell's own total.
+     Not taken from any real form. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="pay">amount</Table>
+        <Table name="bonus">amount</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="160" objectrectwidth="714" objectrectheight="24" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="0" forcenewpage="0" tablename="pay" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Table uniquename="Table1" table_type="0" fixed_position="1">
+                <TableCell uniquename="TableCell1" objectrectleft="40" objectrectwidth="200" mode="1" objectrecttop="200" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="pay" system_type="0" summation_type="1" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" slashout="0" columnname="amount" Imagetype="0" sumformula="SUM(pay.amount) + bonus.amount">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[]]></formatmask>
+                </TableCell>
+            </Table>
+        </Page>
+    </Pages>
+</Zen>
