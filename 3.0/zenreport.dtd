@@ -75,10 +75,14 @@
      col('column') uses the target's dbtablename (a band's table for a band); a Page condition must name the table.
      == and != compare like JavaScript ==; > >= < <= always compare as numbers and are false when either side is not
      a number. int(x) reads a base-10 integer like parseInt(x). Example: hidewhen="col('ORDER.STATUS') == '9'". -->
+<!-- emptypage (3.0, draft; nz-sdk/zreport-all#1644): 1 does not print a page with no data. With a master-detail,
+     that is a page with no detail rows; without one, a page with no data band rows. Subreport pages count too.
+     0 or absent = as before. Writers omit 0. -->
 <!ELEMENT Page (java_initialize?, java_bind?, Bands, (Table | Box | Circle | Image | Line | Sign | Chart | Shape | Curve | Barcode | Crosstab)*)>
 <!ATTLIST Page
   designerlength NMTOKEN #REQUIRED
   designerwidth  NMTOKEN #REQUIRED
+  emptypage      (0 | 1) #IMPLIED
   hidewhen       CDATA #IMPLIED
   margin_bottom  NMTOKEN #IMPLIED
   margin_left    NMTOKEN #IMPLIED
@@ -102,12 +106,15 @@
 <!-- masterrepeat (3.0, draft; nz-sdk/zreport-all#1603): on a detail data header band (bandtype 3), 1 prints the
      header again for every master row, even when the next master row starts on the same page. 0 or absent = as
      before: on the same page the header is not printed again for the next master. Other band types ignore it.
-     Writers omit 0. -->
+     Writers omit 0.
+     emptydetail (3.0, draft; nz-sdk/zreport-all#1644): on a master data band, 1 does not print a master row that has
+     no detail rows. 0 or absent = as before (printed). Other bands ignore it. Writers omit 0. -->
 <!ELEMENT Band (java_initialize?, java_bind?, java_end_bind?)>
 <!ATTLIST Band
   bandtype         NMTOKEN #REQUIRED
   columnname       CDATA #REQUIRED
   connectionkeys   CDATA #REQUIRED
+  emptydetail      (0 | 1) #IMPLIED
   enable           (0 | 1) #REQUIRED
   endpagewrite     (0 | 1) #IMPLIED
   fixed_position   (0 | 1) #REQUIRED
