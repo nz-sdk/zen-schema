@@ -93,6 +93,14 @@ versions they touch.
   attribute (`corner`, `colheader1`, `colheader2`, `rowheader1`, `rowheader2`, `value`,
   `subtotal`, `grandtotal`). The engine lays a crosstab out into ordinary table cells, so the page
   schemas do not change.
+- 3.0 (**draft**): named formats in `formatmask` are language-independent keys (#23,
+  nz-sdk/zreport-all#1593, #1617). The DTD documents the values: empty, a number pattern or a
+  pattern the user typed (stored as written), or one of 14 keys — `NumberToKorean`,
+  `NumberToKorean2` (new: 원 after every value except 0), `YearMonthWork_1` to `YearMonthWork_5`,
+  `MonthWork_1`, `MonthWork_2`, `ZipCode`, `PhoneNumber_4`, `PhoneNumber_3`,
+  `RegistrationNumber`, `CompanyNumber`. `Measure@formatmask` takes the same values. Engines look a
+  value up as a key first, then as display text, whatever the form version. A DTD cannot check the
+  value, so the structure does not change. 1.3 and 2.0 are final and keep the display text.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.
