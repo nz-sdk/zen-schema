@@ -99,6 +99,10 @@
 
 <!ELEMENT Bands (Band*)>
 
+<!-- masterrepeat (3.0, draft; nz-sdk/zreport-all#1603): on a detail data header band (bandtype 3), 1 prints the
+     header again for every master row, even when the next master row starts on the same page. 0 or absent = as
+     before: on the same page the header is not printed again for the next master. Other band types ignore it.
+     Writers omit 0. -->
 <!ELEMENT Band (java_initialize?, java_bind?, java_end_bind?)>
 <!ATTLIST Band
   bandtype         NMTOKEN #REQUIRED
@@ -113,6 +117,7 @@
   hidewhen         CDATA #IMPLIED
   masterbandname   CDATA #REQUIRED
   masterfixed      (0 | 1) #REQUIRED
+  masterrepeat     (0 | 1) #IMPLIED
   mode             NMTOKEN #IMPLIED
   objectrectheight NMTOKEN #REQUIRED
   objectrectleft   NMTOKEN #REQUIRED
