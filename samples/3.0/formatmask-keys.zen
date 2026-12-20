@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: one table cell per named format, each stored as its language-independent key
+     (nz-sdk/zen-schema#23), followed by a number pattern and a pattern typed by the user, which are stored
+     as written. Not taken from any real form. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="payments">amount,paid_on,zip,phone,person_no,company_no</Table>
+    </DataSet>
+    <Fonts>
+        <Font id="1" name="Arial" height="9" width="0" weight="400" italic="0" underline="0" strikeout="0"/>
+    </Fonts>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="DataBand1" mode="1" objectrectleft="40" objectrecttop="60" objectrectwidth="714" objectrectheight="384" fixed_position="1" bandtype="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" enable="1" endpagewrite="1" repeatingrow="1" forcenewpage="0" tablename="payments" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+            <Table uniquename="Table1" table_type="0" fixed_position="1">
+                <TableCell uniquename="TableCell1" mode="1" objectrectleft="40" objectrecttop="60" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="payments" columnname="amount" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[NumberToKorean]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell2" mode="1" objectrectleft="40" objectrecttop="84" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="payments" columnname="amount" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[NumberToKorean2]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell3" mode="1" objectrectleft="40" objectrecttop="108" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="payments" columnname="amount" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell4" mode="1" objectrectleft="40" objectrecttop="132" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[YearMonthWork_1]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell5" mode="1" objectrectleft="40" objectrecttop="156" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[YearMonthWork_2]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell6" mode="1" objectrectleft="40" objectrecttop="180" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[YearMonthWork_3]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell7" mode="1" objectrectleft="40" objectrecttop="204" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[YearMonthWork_4]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell8" mode="1" objectrectleft="40" objectrecttop="228" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[YearMonthWork_5]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell9" mode="1" objectrectleft="40" objectrecttop="252" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[MonthWork_1]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell10" mode="1" objectrectleft="40" objectrecttop="276" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="paid_on" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[MonthWork_2]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell11" mode="1" objectrectleft="40" objectrecttop="300" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="zip" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[ZipCode]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell12" mode="1" objectrectleft="40" objectrecttop="324" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="phone" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[PhoneNumber_4]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell13" mode="1" objectrectleft="40" objectrecttop="348" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="phone" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[PhoneNumber_3]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell14" mode="1" objectrectleft="40" objectrecttop="372" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="person_no" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[RegistrationNumber]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell15" mode="1" objectrectleft="40" objectrecttop="396" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="2" dbtablename="payments" columnname="company_no" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[CompanyNumber]]></formatmask>
+                </TableCell>
+                <TableCell uniquename="TableCell16" mode="1" objectrectleft="40" objectrecttop="420" objectrectwidth="400" objectrectheight="24" fixed_position="1" transparent="1" textcolor="0" backgroundcolor="16777215" font="1" textalign="30" fontspacing="0" fontwidth="100" autotextlf="0" fontoption="0" datatype="1" dbtablename="payments" columnname="amount" system_type="0" summation_type="0" prior_label="" newpage_out_label="0" grouping_rules="0" enumfitoptions="0" leftlinetype="0" leftlinewidth="1" leftlinecolor="0" toplinetype="0" toplinewidth="1" toplinecolor="0" rightlinetype="0" rightlinewidth="1" rightlinecolor="0" bottomlinetype="0" bottomlinewidth="1" bottomlinecolor="0" Imagetype="0" grouping="0" groupprelabel="" slashout="0">
+                    <text><![CDATA[]]></text>
+                    <calcoperation><![CDATA[]]></calcoperation>
+                    <formatmask><![CDATA[#,##0.0# "KRW"]]></formatmask>
+                </TableCell>
+            </Table>
+        </Page>
+    </Pages>
+</Zen>
