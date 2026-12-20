@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd" type="application/xml-dtd"?>
+<!-- Synthetic sample: a master band over employees and a detail band over their rows. The detail header band
+     (bandtype 3) sets masterrepeat="1", so it prints again for every employee. Not taken from any real form. -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="emp">empno,name</Table>
+        <Table name="pay">empno,item,amount</Table>
+    </DataSet>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="EmpBand" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="24" bandtype="4" enable="1" tablename="emp" fixed_position="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+                <Band uniquename="PayHeader" mode="1" objectrectleft="40" objectrecttop="64" objectrectwidth="714" objectrectheight="24" bandtype="3" enable="1" tablename="pay" fixed_position="1" masterfixed="0" masterrepeat="1" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="PayBand" masterbandname="EmpBand" connectionkeys="empno" subreport="" sorttype="0" orderbytype="0"/>
+                <Band uniquename="PayBand" mode="1" objectrectleft="40" objectrecttop="88" objectrectwidth="714" objectrectheight="24" bandtype="4" enable="1" tablename="pay" fixed_position="1" masterfixed="0" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="" masterbandname="EmpBand" connectionkeys="empno" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+        </Page>
+    </Pages>
+</Zen>

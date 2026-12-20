@@ -101,6 +101,9 @@ versions they touch.
   `RegistrationNumber`, `CompanyNumber`. `Measure@formatmask` takes the same values. Engines look a
   value up as a key first, then as display text, whatever the form version. A DTD cannot check the
   value, so the structure does not change. 1.3 and 2.0 are final and keep the display text.
+- 3.0 (**draft**): `Band` takes an optional `masterrepeat` (`0`, `1`; nz-sdk/zreport-all#1603).
+  On a detail data header band (`bandtype` 3), `1` prints the header again for every master row,
+  even on the same page; `0` or absent keeps the current behaviour.
 - Synthetic samples for every version, negative samples that must be rejected, and
   `scripts/validate.sh`, which CI runs on every pull request.
 - `SHA256SUMS` for the final schema files.

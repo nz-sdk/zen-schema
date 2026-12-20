@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must FAIL: masterrepeat takes only 0 or 1. -->
+<!-- expect: Value "2" for attribute masterrepeat of Band is not among the enumerated set -->
+<Zen type="Report">
+    <Version version="3.0" newline="lf" />
+    <reportTemplate/>
+    <DataSet>
+        <Table name="pay">empno,item,amount</Table>
+    </DataSet>
+    <Fonts/>
+    <Pages>
+        <Page pagename="Page1" vendorid="9" paperlength="2970" paperwidth="2100" orientation="1" pagetype="0" designerwidth="794" designerlength="1123">
+            <Bands>
+                <Band uniquename="PayHeader" mode="1" objectrectleft="40" objectrecttop="40" objectrectwidth="714" objectrectheight="24" bandtype="3" enable="1" tablename="pay" fixed_position="1" masterfixed="0" masterrepeat="2" headerfixed="0" groupheaderfixed="0" endpagewrite="1" repeatingrow="0" forcenewpage="0" columnname="" sheetcolumnname="" parentbandname="" masterbandname="Page1" connectionkeys="" subreport="" sorttype="0" orderbytype="0"/>
+            </Bands>
+        </Page>
+    </Pages>
+</Zen>
