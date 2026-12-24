@@ -13,9 +13,11 @@
     "issign": { "type": "boolean", "description": "Whether the form has a sign-off box (as in 1.0)" },
     "uniquefilename": { "type": "string", "description": "The MakeJSON name or a GUID (as in 1.0)" },
     "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (as in 1.0)" },
-    "page": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/page" } },
+    "page": { "type": "array", "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle (as in 1.0). A report without pages (maxpage 0) has one blank page without fonts" },
     "adjustment": { "$ref": "../1.0/zenpage.schema.json#/properties/adjustment", "description": "As in 1.0 (MakeJSON(…, true) only)" }
   },
+  "if": { "properties": { "maxpage": { "minimum": 1 } } },
+  "then": { "properties": { "page": { "items": { "required": ["fonts"] } } } },
   "$defs": {
     "px": { "type": "integer", "description": "96 DPI pixels" },
     "color": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "COLORREF 0x00BBGGRR" },
@@ -81,6 +83,7 @@
       "type": "array",
       "minItems": 4,
       "maxItems": 7,
+      "anyOf": [{ "maxItems": 5 }, { "minItems": 7 }],
       "prefixItems": [
         { "const": 1 },
         { "$ref": "#/$defs/lineType" },
@@ -223,6 +226,7 @@
       "type": "array",
       "minItems": 9,
       "maxItems": 12,
+      "anyOf": [{ "maxItems": 10 }, { "minItems": 12 }],
       "prefixItems": [
         { "const": 9 },
         { "$ref": "#/$defs/lineType" },
@@ -234,8 +238,8 @@
         { "$ref": "../1.0/zenpage.schema.json#/$defs/lineCap" },
         { "$ref": "../1.0/zenpage.schema.json#/$defs/shapeObject/properties/shapetype" },
         { "anyOf": [{ "$ref": "../1.0/zenpage.schema.json#/$defs/shapeObject/properties/direction" }, { "type": "null" }] },
-        { "type": ["number", "null"], "description": "tailx" },
-        { "type": ["number", "null"], "description": "taily" }
+        { "type": "number", "description": "tailx" },
+        { "type": "number", "description": "taily" }
       ]
     },
 

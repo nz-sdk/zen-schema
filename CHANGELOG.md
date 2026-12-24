@@ -155,5 +155,9 @@ versions they touch.
 - `scripts/validate.sh` reports `samples/page/<v>/` directories that have no schema;
   `scripts/jsonschema-check.py` rejects duplicate keys and `NaN`/`Infinity` (#31).
   `scripts/test-checks.sh` tests the checks themselves.
+- page 1.0 and 2.0 (**draft**): a bundle may hold more than 100 pages, as `GetPageRangeJSON` returns
+  them (#31). Shapes the engine never writes are now rejected: a page without `fonts` (1.0: or
+  `image`) in a report that has pages, a line with one end only, a callout without its tail, a
+  tail or `direction` on a shape without one, and a pie or doughnut without `colors`.
 
 [Unreleased]: https://github.com/nz-sdk/zen-schema/commits/main
