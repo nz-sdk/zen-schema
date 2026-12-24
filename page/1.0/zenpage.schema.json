@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json",
   "title": "zReport engine page output (page JSON) 1.0 — DRAFT",
-  "description": "One bundle as returned by GetPageJSON(i), GetPageRangeJSON and MakeJSON. Written against engine 3.0.0+dev.fbcf12f; charts (obj 8, nz-sdk/zreport-all#1058, #1072, #1175, #1192, #1193), shapes and curves (obj 9 and 11) and line ends (#1142) added for GetEngineInfo().charts.version 3 and layout v2 version 5; barcodes (obj 12, #1399) for layout v2 version 6. Key names follow PageKey in engine/BasicLib/PageWriter.h. The json, json-bytes and mpack encodings carry the same tree. Coordinates and sizes are 96 DPI pixels; colours are Windows COLORREF integers (0x00BBGGRR).",
+  "description": "One bundle as returned by GetPageJSON(i), GetPageRangeJSON and MakeJSON. Written against engine 3.0.0+dev.fbcf12f; charts (obj 8, nz-sdk/zreport-all#1058, #1072, #1175, #1192, #1193), shapes and curves (obj 9 and 11) and line ends (#1142) added for GetEngineInfo().charts.version 3 and layout v2 version 5; barcodes (obj 12, #1399) for layout v2 version 6. Key names follow PageKey in engine/basic_lib/page_writer.h; the .cpp files named below are in engine/form_model/. The json, json-bytes and mpack encodings carry the same tree. Coordinates and sizes are 96 DPI pixels; colours are Windows COLORREF integers (0x00BBGGRR).",
   "type": "object",
   "additionalProperties": false,
   "required": ["maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
@@ -10,10 +10,10 @@
     "maxpage": { "type": "integer", "minimum": 0, "description": "Number of pages in the whole document" },
     "maxtempfile": { "type": "integer", "minimum": 0, "description": "Number of bundles = ceil(maxpage / 100); 0 when there are no pages" },
     "issign": { "type": "boolean", "description": "Whether the form has a sign-off box object" },
-    "uniquefilename": { "type": "string", "description": "The name the caller gave for MakeJSON(name); otherwise a GUID made by the engine" },
+    "uniquefilename": { "type": "string", "description": "A GUID made by the engine in MakeJSON; empty in GetPageJSON and GetPageRangeJSON" },
     "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (GetPageJSON(i) returns them in bundles of 100)" },
     "page": { "type": "array", "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle. GetPageJSON(i) returns at most 100; GetPageRangeJSON returns every page asked for, and MakeJSON all of them for data given as a file path or with a separator. A report without pages (maxpage 0) has one blank page without fonts and image" },
-    "adjustment": { "type": "array", "items": { "$ref": "#/$defs/adjustmentBand" }, "description": "Only for MakeJSON(…, true) when there is a table header band (#99)" }
+    "adjustment": { "type": "array", "items": { "$ref": "#/$defs/adjustmentBand" }, "description": "Only for MakeJSON(true) when there is a table header band (#99)" }
   },
   "if": { "properties": { "maxpage": { "minimum": 1 } } },
   "then": { "properties": { "page": { "items": { "required": ["fonts", "image"] } } } },
@@ -49,7 +49,7 @@
     },
 
     "object": {
-      "description": "One drawing unit; obj tells the kind. Tables (5) and sign-off boxes (7) never appear themselves: they are expanded into cell borders (6), boxes (2) and text (10).",
+      "description": "One drawing unit; obj tells the kind. Tables (5) and sign-off boxes (7) never appear themselves: they are expanded into cell borders (6), boxes (2), text (10), images (4) and diagonal lines (1).",
       "type": "object",
       "required": ["obj"],
       "properties": { "obj": { "enum": [1, 2, 3, 4, 6, 8, 9, 10, 11, 12] } },
@@ -69,7 +69,7 @@
 
     "lineObject": {
       "title": "Line (obj 1)",
-      "description": "LineObject.cpp, and table cell diagonals (TableCellObject.cpp). Two points, not a rectangle (MakeupLine).",
+      "description": "line_object.cpp, and table cell diagonals (table_cell_object.cpp). Two points, not a rectangle (MakeupLine).",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "type", "width", "color", "l", "t", "r", "b"],
@@ -92,7 +92,7 @@
 
     "boxObject": {
       "title": "Box (obj 2)",
-      "description": "BoxObject.cpp, and sign-off box cells (SignObject.cpp: fixed type 0, width 1, round 0, color 0, bkcolor 0xffffffff). Text inside follows as obj 10.",
+      "description": "box_object.cpp, and sign-off box cells (sign_object.cpp: fixed type 0, width 1, round 0, color 0, bkcolor 0xffffffff). Text inside follows as obj 10.",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "type", "width", "round", "color", "bkcolor", "trans", "align"],
@@ -115,7 +115,7 @@
 
     "circleObject": {
       "title": "Circle or ellipse (obj 3)",
-      "description": "CircleObject.cpp. A box without round. Text inside follows as obj 10.",
+      "description": "circle_object.cpp. A box without round. Text inside follows as obj 10.",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "bkcolor", "trans", "align"],
@@ -137,7 +137,7 @@
 
     "imageObject": {
       "title": "Image (obj 4)",
-      "description": "ImageObject.cpp (image table cells included).",
+      "description": "image_object.cpp (image table cells included).",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "center", "fitopt", "trans", "color", "src"],
@@ -159,7 +159,7 @@
 
     "cellObject": {
       "title": "Table cell border and background (obj 6)",
-      "description": "TableObject.cpp. Text and images in the cell follow as obj 10 and 4. The four-side arrays are ordered top, right, bottom, left.",
+      "description": "table_object.cpp. Text and images in the cell follow as obj 10 and 4. The four-side arrays are ordered top, right, bottom, left.",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "r", "b", "bkcolor", "trans", "type", "width", "color"],
@@ -179,7 +179,7 @@
 
     "textObject": {
       "title": "Text (obj 10)",
-      "description": "DataObject.cpp (text in boxes, circles and table cells; header and footer), SignObject.cpp (sign-off box text, without autolf and lspac). The renderer does line breaking and shrinking with measureText.",
+      "description": "data_object.cpp (text in boxes, circles and table cells; header and footer), sign_object.cpp (sign-off box text, without autolf and lspac). The renderer does line breaking and shrinking with measureText.",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "type", "font", "text", "l", "t", "w", "h", "align", "color", "width", "spac"],
@@ -193,7 +193,7 @@
         "w": { "$ref": "#/$defs/px" },
         "h": { "$ref": "#/$defs/px" },
         "autolf": { "type": "boolean", "description": "Automatic line wrap" },
-        "align": { "type": "integer", "minimum": 0, "description": "Alignment bits (Windows TA_*): horizontal 0x06 — 0 left, 2 right, 6 centre; vertical 0x18 — 0 top, 8 bottom, 0x10 (baseline) middle; 0x200000 vertical distribute" },
+        "align": { "type": "integer", "minimum": 0, "description": "Alignment bits (Windows TA_*): horizontal 0x06 — 0 left, 2 right, 6 centre; vertical 0x18 — 0 top, 8 bottom, middle when bit 0x10 is set (0x10, or 0x18 = TA_BASELINE); 0x10000 horizontal distribute, 0x200000 vertical distribute" },
         "color": { "$ref": "#/$defs/color", "description": "Text colour" },
         "width": { "type": "integer", "description": "Character width in % (100 = normal)" },
         "spac": { "type": "integer", "description": "Letter spacing (form value)" },
@@ -203,7 +203,7 @@
 
     "chartObject": {
       "title": "Chart (obj 8)",
-      "description": "ChartObject.cpp (nz-sdk/zreport-all#1058). The engine computes the data, not the layout: the chart plugin (@zreport/chart) draws it. Every look field is written resolved (style table, then <Chart>, then <Series> attributes; #1192 S10), so a reader needs no style table. Contract: engine/docs/output-format.md, chart section",
+      "description": "chart_object.cpp (nz-sdk/zreport-all#1058). The engine computes the data, not the layout: the chart plugin (@zreport/chart) draws it. Every look field is written resolved (style table, then <Chart>, then <Series> attributes; #1192 S10), so a reader needs no style table. Contract: engine/docs/output-format.md, chart section",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "charttype", "chartsubtype", "markers", "charttitle", "titlefont", "legend", "valuelabels", "labelformat", "axismin", "axismax", "axisformat", "gridlines", "categoryaxistitle", "valueaxistitle", "font", "textcolor", "trans", "bkcolor", "type", "width", "color", "axis2min", "axis2max", "axis2format", "valueaxis2title", "chart3d", "rotx", "roty", "perspective", "depthpercent", "rightangleaxes", "heightpercent", "surfacebands", "chartstyle", "colorset", "barradius", "slicegap", "barshape", "bevel", "lighting", "categoryaxislabeloffset", "categoryaxislabelrotation", "categoryaxislabelskip", "categoryaxislabelposition", "valueaxislabeloffset", "valueaxislabelposition", "legendoffset", "titleoffset", "name", "categories", "series", "truncated", "other"],
@@ -321,7 +321,7 @@
 
     "shapeObject": {
       "title": "Shape (obj 9)",
-      "description": "ShapeObject.cpp (nz-sdk/zreport-all#1142): border and fill; text inside follows as obj 10",
+      "description": "shape_object.cpp (nz-sdk/zreport-all#1142): border and fill; text inside follows as obj 10",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "bkcolor", "trans", "align", "linecap", "shapetype", "name"],
@@ -360,7 +360,7 @@
 
     "curveObject": {
       "title": "Curve (obj 11)",
-      "description": "CurveObject (nz-sdk/zreport-all#1142): a cubic Bezier through the points",
+      "description": "shape_object.cpp (nz-sdk/zreport-all#1142): a cubic Bezier through the points",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "linecap", "startarrow", "endarrow", "name", "points", "bezier"],
@@ -384,7 +384,7 @@
 
     "barcodeObject": {
       "title": "Barcode (obj 12)",
-      "description": "BarcodeObject.cpp (nz-sdk/zreport-all#1399). The engine writes the resolved words and the value and does not encode them: the drawing side (@zreport/barcode, the same zint and C layer as the engine) encodes, sizes and checks the value. An invalid value is written as is; an empty one is not drawn. Contract: engine/docs/output-format.md, barcode section, and engine/docs/design/barcode.md",
+      "description": "barcode_object.cpp (nz-sdk/zreport-all#1399). The engine writes the resolved words and the value and does not encode them: the drawing side (@zreport/barcode, the same zint and C layer as the engine) encodes, sizes and checks the value. An invalid value is written as is; an empty one is not drawn. Contract: engine/docs/output-format.md, barcode section, and engine/docs/design/barcode.md",
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "barcodetype", "ecclevel", "symbolsize", "barcodemode", "quietzone", "hrt", "font", "rotation", "color", "bkcolor", "trans", "fitmode", "modulewidth", "gs1", "text", "name"],
