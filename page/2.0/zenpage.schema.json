@@ -7,14 +7,14 @@
   "additionalProperties": false,
   "required": ["layout", "maxpage", "maxtempfile", "issign", "uniquefilename", "largepages", "page"],
   "properties": {
-    "layout": { "const": "v2", "description": "The page output layout. Chosen with SetOutputFormat({ format, layout: 'v2' }), where format is the encoding (json, json-bytes, mpack). A reader checks GetEngineInfo().features.layouts and asks for v1 when it does not know a layout" },
+    "layout": { "const": "v2", "description": "The page output layout. Chosen with SetOutputFormat({ format, layout: 'v2' }), where format is the encoding (json, json-bytes, mpack). A reader checks GetEngineInfo().features.layoutV2 and pageLayouts.v2.version, and asks for v1 when it does not know a layout" },
     "maxpage": { "type": "integer", "minimum": 0, "description": "Number of pages in the whole document (as in 1.0)" },
     "maxtempfile": { "type": "integer", "minimum": 0, "description": "Number of bundles = ceil(maxpage / 100) (as in 1.0)" },
     "issign": { "type": "boolean", "description": "Whether the form has a sign-off box (as in 1.0)" },
-    "uniquefilename": { "type": "string", "description": "The MakeJSON name or a GUID (as in 1.0)" },
+    "uniquefilename": { "type": "string", "description": "A GUID or empty (as in 1.0)" },
     "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (as in 1.0)" },
     "page": { "type": "array", "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle (as in 1.0). A report without pages (maxpage 0) has one blank page without fonts" },
-    "adjustment": { "$ref": "../1.0/zenpage.schema.json#/properties/adjustment", "description": "As in 1.0 (MakeJSON(…, true) only)" }
+    "adjustment": { "$ref": "../1.0/zenpage.schema.json#/properties/adjustment", "description": "As in 1.0 (MakeJSON(true) only)" }
   },
   "if": { "properties": { "maxpage": { "minimum": 1 } } },
   "then": { "properties": { "page": { "items": { "required": ["fonts"] } } } },

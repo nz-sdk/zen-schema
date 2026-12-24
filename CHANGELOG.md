@@ -162,5 +162,10 @@ versions they touch.
 - Documents (#31): validation by HTTPS URL never worked with xmllint, so the examples download the
   schema first; README describes the 3.0 objects, the page output and the engine's data XML reading
   as they are.
+- 3.0, page 1.0 and page 2.0 (**draft**): comments and descriptions corrected against the engine and
+  the designer (#31); no declaration changes. Among them: a `Page` without `emptypage` is not quite
+  the same as `0`, `titlefont` defaults to the chart's font in bold, `sumformula` needs `datatype`
+  6 and works with any `summation_type`, and a wide crosstab may have one `Measure` with
+  `column=""`.
 
 [Unreleased]: https://github.com/nz-sdk/zen-schema/commits/main

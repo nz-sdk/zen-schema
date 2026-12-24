@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Must FAIL: only Box, Circle, Image and TableCell take links; a Line does not. -->
+<!-- Must FAIL: only TableCell, Box, Circle, Image, Chart, Shape and Barcode take links; a Line does not. -->
 <!-- expect: No declaration for attribute linkurl of element Line -->
 <Zen type="Report">
     <Version version="3.0" newline="lf" />
