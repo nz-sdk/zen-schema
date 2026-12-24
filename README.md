@@ -209,7 +209,8 @@ Zen type="Data"
   was given a list of documents, no line for an empty document). Data with no rows at all is refused
   with a different message: `XML Data : Invalid record data.`
 - **Not every XML error is found.** The engine takes a bare `&`, an undefined entity or a raw control
-  character as it stands, and cuts a value at `&#0;`. Check data with a validator, not by loading it.
+  character as it stands, and reads `&#0;` as U+FFFD (nz-sdk/zreport-all#1789). Check data with a
+  validator, not by loading it.
 - **No DOCTYPE.** The engine refuses a DOCTYPE with an internal subset.
 - **Processing instructions go first.** The engine accepts `<?xml-model …?>` only at the start of the
   document (after the XML declaration, if there is one), before any comment or element. After a
