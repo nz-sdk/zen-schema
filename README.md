@@ -23,19 +23,21 @@ the engine's page output (page JSON).
 
 A .zen file is a UTF-8 XML document that describes one report form: paper and page setup, the
 bands that repeat over data rows, the objects placed on each page (text boxes, circles, tables of
-cells, lines, images, approval grids), the data sets the form binds to, the font table, and
-scripts that run when the report is filled.
+cells, lines, images, approval grids and, in 3.0, charts, shapes, curves, barcodes and crosstabs),
+the data sets the form binds to, the font table, and scripts that run when the report is filled.
 
 ```text
 Zen type="Report"
 ├── Version          format version (and, in 3.0, the line-ending settings)
 ├── reportTemplate   report-level scripts
 ├── DataSet          Table name="…"  (text: comma-separated column names)
+├── Images           ImageData id="…" … (3.0, optional: pictures for chart series)
 ├── Fonts            Font id="…" …
 └── Pages
     └── Page …       page scripts, then
         ├── Bands    Band … (scripts)
-        └── Table | Box | Circle | Image | Line | Sign …
+        └── Table | Box | Circle | Image | Line | Sign,
+            and in 3.0 Chart | Shape | Curve | Barcode | Crosstab …
 ```
 
 Object text and scripts are written as CDATA sections. Small synthetic examples of every version
@@ -45,9 +47,9 @@ are in [`samples/`](samples/).
 
 | Version | Schema URL | Status | Notes |
 |---|---|---|---|
-| 3.0 | `https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd` | **draft** | Written by the new designer. Adds `Version@newline` (required) and `Version@xmlnewline` (optional). Script elements are optional: a 3.0 writer omits empty ones. |
+| 3.0 | `https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd` | **draft** | Written by the new designer. Adds `Version@newline` (required) and `Version@xmlnewline` (optional), new objects and attributes (listed in [CHANGELOG.md](CHANGELOG.md)). Script elements are optional: a 3.0 writer omits empty ones. |
 | 1.3 | `https://nz-sdk.github.io/zen-schema/1.3/zenreport.dtd` | final | Format written by the existing designers. |
-| 2.0 | `https://nz-sdk.github.io/zen-schema/2.0/zenreport.dtd` | final | **Older than 1.3.** The format number was later lowered from 2.0 to 1.3. 2.0 has `overplus*` offsets where 1.3 has `margin_*`, and has no `mode` or `Band@subreport`. |
+| 2.0 | `https://nz-sdk.github.io/zen-schema/2.0/zenreport.dtd` | final | **Older than 1.3.** The format number was later lowered from 2.0 to 1.3. 2.0 files have `overplus*` offsets where most 1.3 files have `margin_*`, and do not use `mode` or `Band@subreport`. |
 | 1.3 or 2.0 | `https://nz-sdk.github.io/zen-schema/legacy/zenreport.dtd` | final | Accepts both, for collections that mix the two. |
 
 Pick the schema that matches the file's `<Version version="…">`.
@@ -86,10 +88,12 @@ an external host. The designers also remove a DOCTYPE when they save a file. See
 ## Validating with xmllint
 
 `xmllint` comes with libxml2 (`apt install libxml2-utils` on Debian/Ubuntu; included with macOS).
-It does not read `xml-model`, so give the schema on the command line:
+It does not read `xml-model` and its built-in downloader has no HTTPS, so download the schema and
+give the file on the command line:
 
 ```sh
-xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd form.zen
+curl -fsSO https://nz-sdk.github.io/zen-schema/3.0/zenreport.dtd
+xmllint --noout --dtdvalid zenreport.dtd form.zen
 ```
 
 Or with a local copy of this repository:
@@ -188,22 +192,32 @@ Zen type="Data"
 - **Every value is a string.** The data XML carries no types; a value is the text of its `Column`.
   It is all the text inside the `Column`: text and CDATA sections joined in order, comments left
   out (like the DOM's `textContent`). `<Column name="a">1<!--memo-->2</Column>` reads as `"12"`,
-  `<Column name="a">x<![CDATA[&]]>y</Column>` as `"x&y"`. Line breaks inside CDATA are kept as
-  written. Character references work as anywhere in XML.
+  `<Column name="a">x<![CDATA[&]]>y</Column>` as `"x&y"`. One exception to
+  `textContent`: the engine keeps line breaks inside CDATA as written, where an XML parser turns
+  CR LF into LF; outside CDATA it does the same as a parser. Character references work as anywhere
+  in XML.
+- **UTF-8 only.** The engine reads the bytes as UTF-8 and ignores another `encoding` in the XML
+  declaration, although a validator honours it.
 - **Whitespace is part of the value.** `<Column name="b"> </Column>` has the value `" "`, the same
   as `" "` in JSON data ([XML 1.0 §2.10](https://www.w3.org/TR/xml/#sec-white-space)). The schema
   fixes `xml:space="preserve"` on `Column` to say so. An empty `Column` has the empty value.
 - **Names.** The engine skips a `Table` or `Column` whose `name` is empty. It trims spaces around a
   `Column` name after that check, so `name="  "` is not skipped: it becomes a column named `""`.
-- **One root.** The engine refuses data that is not well-formed, has more than one root element or
-  text outside the root, and reports `Data XML : <cause> (line N)`. Data with no rows at all is
-  refused with a different message: `XML Data : Invalid record data.`
+  A `Table` name is not trimmed. When two columns of a record have the same name, the first counts.
+- **One root.** The engine refuses data whose tags do not match, that has more than one root element
+  or text outside the root, and reports `Data XML : <cause> (line N)` (`(record K, line N)` when it
+  was given a list of documents, no line for an empty document). Data with no rows at all is refused
+  with a different message: `XML Data : Invalid record data.`
+- **Not every XML error is found.** The engine takes a bare `&`, an undefined entity or a raw control
+  character as it stands, and cuts a value at `&#0;`. Check data with a validator, not by loading it.
+- **No DOCTYPE.** The engine refuses a DOCTYPE with an internal subset.
 - **Processing instructions go first.** The engine accepts `<?xml-model …?>` only at the start of the
   document (after the XML declaration, if there is one), before any comment or element. After a
   comment it refuses the file: `Data XML : processing instruction allowed only at the start of the document (line N)`.
 - **The schema is stricter than the engine.** Files the DTD rejects may still load: the engine skips
   a `Column` without `name`, ignores `xml:space`, and skips any element under `Zen`, `Table` or
-  `Record` that is not `Table`, `Record` or `Column` respectively, wherever it stands. Write what
+  `Record` that is not `Table`, `Record` or `Column` respectively, wherever it stands. The text of an
+  element inside a `Column` becomes part of the value. Write what
   the DTD accepts: the engine is to refuse files that do not match it (nz-sdk/zreport-all#606).
 
 Data 1.0 is final: like the final form schemas, its file never changes and is listed in
@@ -214,7 +228,8 @@ changes.
 Validate a data file the same way as a form:
 
 ```sh
-xmllint --noout --dtdvalid https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd data.xml
+curl -fsSO https://nz-sdk.github.io/zen-schema/data/1.0/zendata.dtd
+xmllint --noout --dtdvalid zendata.dtd data.xml
 ```
 
 The DTD cannot check that names are non-empty or unique within a record, that a `Table` name
@@ -223,15 +238,16 @@ matches a data set of the form, or that at least one table has a record.
 ## Page JSON
 
 The engine returns rendered pages as JSON from `GetPageJSON(i)`, `GetPageRangeJSON` and
-`MakeJSON`. One call returns one bundle of at most 100 pages; each page lists the objects to draw
-in drawing order. The engine has two layouts of this tree, picked with
+`MakeJSON`. One call returns one bundle; each page lists the objects to draw in drawing order.
+`GetPageJSON(i)` returns at most 100 pages, `GetPageRangeJSON` every page of the range asked for.
+The engine has two layouts of this tree, picked with
 `SetOutputFormat({ format, layout: 'v1' | 'v2' })`; v1 is the default. The encoding (`json`,
 `json-bytes` or `mpack`) does not change the tree: the schemas apply to the decoded tree.
 
 | Version | Schema URL | Status | Notes |
 |---|---|---|---|
-| page 1.0 | `https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json` | **draft** | Layout v1, the engine's current output. Written against engine `3.0.0+dev.fbcf12f`; key names follow `PageKey` in `engine/BasicLib/PageWriter.h`. |
-| page 2.0 | `https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json` | **draft** | Layout v2, in progress in the engine (nz-sdk/zreport-all#221, #826). Same information as 1.0 in positional arrays with a per-page style table. |
+| page 1.0 | `https://nz-sdk.github.io/zen-schema/page/1.0/zenpage.schema.json` | **draft** | Layout v1, the engine's default output. Written against engine `3.0.0+dev.fbcf12f`; key names follow `PageKey` in `engine/basic_lib/page_writer.h`. |
+| page 2.0 | `https://nz-sdk.github.io/zen-schema/page/2.0/zenpage.schema.json` | **draft** | Layout v2, written on request (nz-sdk/zreport-all#221, #826; the engine reports it as `features.layoutV2`). Same information as 1.0 in positional arrays with a per-page style table. |
 
 Both are JSON Schema 2020-12. This repository is where the engine's page JSON schemas are kept.
 
@@ -240,7 +256,8 @@ Layout v1 (page 1.0):
 ```text
 { maxpage, maxtempfile, issign, uniquefilename, largepages,
   page: [ { name, no, id, orientation, type, width, height, l, t, r, b,
-            object: [ { obj, … } ],          obj: 1 line, 2 box, 3 circle, 4 image, 6 cell, 10 text
+            object: [ { obj, … } ],          obj: 1 line, 2 box, 3 circle, 4 image, 6 cell,
+                                             8 chart, 9 shape, 10 text, 11 curve, 12 barcode
             fonts, image, links?, outline? } ],
   adjustment? }
 ```
@@ -251,18 +268,21 @@ Layout v2 (page 2.0):
 { layout: "v2", maxpage, maxtempfile, issign, uniquefilename, largepages,
   page: [ { name, no, id, orientation, type, width, height, l, t, r, b,
             styles: [ [kind, …fields] ],     kind = 1.0's obj; one entry per distinct combination
-            object: [ [style, …coordinates(, text | image index)] ],
+            object: [ [style, …coordinates, …the kind's own items] ],
+            fonts,
             image: [ { src } ],              each src once per page
-            fonts, links?, outline? } ],
+            links?, outline? } ],
   adjustment? }
 ```
 
 - Coordinates and sizes are 96 DPI pixels. The exception is `adjustment[].info[].left`/`right`,
   which are points.
 - Colours are Windows `COLORREF` integers (`0x00BBGGRR`); white is `16777215`.
-- A key marked `?` is left out when it would be empty.
+- A key marked `?` is left out when it would be empty. A report without pages has one blank page,
+  without `fonts` and, in 1.0, without `image`.
 - Tables and sign-off boxes do not appear as objects of their own: the engine expands them into
-  cell borders (6), boxes (2) and text (10).
+  cell borders (6), boxes (2), text (10), images (4) and diagonal lines (1). Crosstabs become table
+  cells in the same way.
 - The same key can mean different things in different objects (`type`, `width`, `color`, `align`,
   `trans`). The schema describes each one per object.
 - Image objects can carry `name` (the form object's uniquename) and `column` (the data link
@@ -274,8 +294,8 @@ Layout v2 (page 2.0):
   this repository and fetches nothing.
 
 **page 1.0 and 2.0 are drafts.** 1.0 stays a draft until the engine session confirms it against a
-release build, and 2.0 until layout v2 is released. Until then they may change. 2.0 refers to 1.0,
-so 1.0 is frozen first.
+release build, and 2.0 until an engine with layout v2 is released. Until then they may change.
+2.0 refers to 1.0, so 1.0 is frozen first.
 
 Validate a file with any JSON Schema 2020-12 validator, for example:
 
@@ -302,13 +322,16 @@ page/2.0/zenpage.schema.json     draft JSON Schema for the engine's page JSON, l
 samples/page/<v>/*.json          synthetic page JSON that must validate
 samples/invalid/page/<v>/*.json  synthetic page JSON that must be rejected (.expect: expected error)
 scripts/validate.sh              the check CI runs
+scripts/check-immutable.sh       checks that SHA256SUMS only grew (pull requests)
+scripts/test-checks.sh           tests the checks themselves
 scripts/jsonschema-check.py      JSON Schema checker used by validate.sh
 index.html                       landing page served by GitHub Pages
+docs/audit.md                    audit records
 ```
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The whole test suite is one command:
+See [CONTRIBUTING.md](CONTRIBUTING.md). One command validates every sample:
 
 ```sh
 sh scripts/validate.sh

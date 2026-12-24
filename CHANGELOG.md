@@ -159,5 +159,8 @@ versions they touch.
   them (#31). Shapes the engine never writes are now rejected: a page without `fonts` (1.0: or
   `image`) in a report that has pages, a line with one end only, a callout without its tail, a
   tail or `direction` on a shape without one, and a pie or doughnut without `colors`.
+- Documents (#31): validation by HTTPS URL never worked with xmllint, so the examples download the
+  schema first; README describes the 3.0 objects, the page output and the engine's data XML reading
+  as they are.
 
 [Unreleased]: https://github.com/nz-sdk/zen-schema/commits/main

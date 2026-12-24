@@ -5,6 +5,7 @@
 - **RELAX NG schemas** (`<version>/zenreport.rng`, next to `zenreport.dtd`) for 3.0 and possibly
   1.3, which can check value types and distinguish the two `Table` elements — things a DTD cannot express.
 - **Freeze 3.0** when the designer that writes it is released; later changes go to 3.1.
+- **Freeze page 1.0**, then page 2.0, once they are confirmed against an engine release.
 
 ## Not planned — and why
 
