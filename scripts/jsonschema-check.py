@@ -22,10 +22,23 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+def unique_keys(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        names = [k for k, _ in pairs]
+        raise ValueError(f"duplicate key {next(k for k in names if names.count(k) > 1)!r}")
+    return obj
+
+
+def not_json(name):
+    raise ValueError(f"{name} is not JSON")
+
+
 def load(path):
+    """Strict JSON: json.load alone keeps the last of two equal keys and accepts NaN and Infinity."""
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
+            return json.load(f, object_pairs_hook=unique_keys, parse_constant=not_json)
     except (OSError, ValueError) as e:
         print(f"{path}: {e}")
         sys.exit(2)

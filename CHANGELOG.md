@@ -147,4 +147,13 @@ versions they touch.
   nz-sdk/zreport-all#551. Published final; later changes go to data 1.1.
   Synthetic samples and negative samples under `samples/data/` and `samples/invalid/data/`.
 
+### Fixed
+
+- `scripts/check-immutable.sh` reported a pass when it could not read the base branch, so in CI,
+  where git refused the checkout, it had never compared anything (#31). It now fails, and CI marks
+  the checkout safe. No final file had changed in the meantime.
+- `scripts/validate.sh` reports `samples/page/<v>/` directories that have no schema;
+  `scripts/jsonschema-check.py` rejects duplicate keys and `NaN`/`Infinity` (#31).
+  `scripts/test-checks.sh` tests the checks themselves.
+
 [Unreleased]: https://github.com/nz-sdk/zen-schema/commits/main

@@ -34,11 +34,17 @@ jobs:
           fetch-depth: 0
       - name: validate samples
         run: sh scripts/validate.sh
+      - name: test the checks themselves
+        run: sh scripts/test-checks.sh
       - name: final versions are immutable
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: sh scripts/check-immutable.sh "origin/$BASE_REF"
+        # The checkout belongs to the runner's user and this container runs as root, so git refuses to
+        # read it ("dubious ownership") until it is marked safe. actions/checkout does that only for itself.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh scripts/check-immutable.sh "origin/$BASE_REF"
 
   # The one status to mark as required in branch protection.
   ci-complete:
