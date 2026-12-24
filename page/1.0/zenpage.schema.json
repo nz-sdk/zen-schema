@@ -11,10 +11,12 @@
     "maxtempfile": { "type": "integer", "minimum": 0, "description": "Number of bundles = ceil(maxpage / 100); 0 when there are no pages" },
     "issign": { "type": "boolean", "description": "Whether the form has a sign-off box object" },
     "uniquefilename": { "type": "string", "description": "The name the caller gave for MakeJSON(name); otherwise a GUID made by the engine" },
-    "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (they must be fetched as several bundles)" },
-    "page": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle (at most 100)" },
+    "largepages": { "type": "boolean", "description": "Whether there are more than 100 pages (GetPageJSON(i) returns them in bundles of 100)" },
+    "page": { "type": "array", "items": { "$ref": "#/$defs/page" }, "description": "The pages in this bundle. GetPageJSON(i) returns at most 100; GetPageRangeJSON returns every page asked for, and MakeJSON all of them for data given as a file path or with a separator. A report without pages (maxpage 0) has one blank page without fonts and image" },
     "adjustment": { "type": "array", "items": { "$ref": "#/$defs/adjustmentBand" }, "description": "Only for MakeJSON(…, true) when there is a table header band (#99)" }
   },
+  "if": { "properties": { "maxpage": { "minimum": 1 } } },
+  "then": { "properties": { "page": { "items": { "required": ["fonts", "image"] } } } },
   "$defs": {
     "px": { "type": "integer", "description": "96 DPI pixels" },
     "color": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "COLORREF 0x00BBGGRR (white is 16777215)" },
@@ -71,6 +73,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "type", "width", "color", "l", "t", "r", "b"],
+      "dependentRequired": { "startarrow": ["endarrow"], "endarrow": ["linecap", "name"], "name": ["startarrow"] },
       "properties": {
         "obj": { "const": 1 },
         "type": { "$ref": "#/$defs/lineType" },
@@ -204,6 +207,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "charttype", "chartsubtype", "markers", "charttitle", "titlefont", "legend", "valuelabels", "labelformat", "axismin", "axismax", "axisformat", "gridlines", "categoryaxistitle", "valueaxistitle", "font", "textcolor", "trans", "bkcolor", "type", "width", "color", "axis2min", "axis2max", "axis2format", "valueaxis2title", "chart3d", "rotx", "roty", "perspective", "depthpercent", "rightangleaxes", "heightpercent", "surfacebands", "chartstyle", "colorset", "barradius", "slicegap", "barshape", "bevel", "lighting", "categoryaxislabeloffset", "categoryaxislabelrotation", "categoryaxislabelskip", "categoryaxislabelposition", "valueaxislabeloffset", "valueaxislabelposition", "legendoffset", "titleoffset", "name", "categories", "series", "truncated", "other"],
+      "if": { "properties": { "charttype": { "enum": ["pie", "doughnut"] } } },
+      "then": { "required": ["colors"] },
+      "else": { "properties": { "colors": false } },
       "properties": {
         "obj": { "const": 8 },
         "l": { "$ref": "#/$defs/px" },
@@ -319,6 +325,18 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["obj", "l", "t", "w", "h", "type", "width", "color", "bkcolor", "trans", "align", "linecap", "shapetype", "name"],
+      "allOf": [
+        {
+          "if": { "properties": { "shapetype": { "enum": ["wedgeEllipseCallout", "wedgeRoundRectCallout"] } } },
+          "then": { "required": ["tailx", "taily"] },
+          "else": { "properties": { "tailx": false, "taily": false } }
+        },
+        {
+          "if": { "properties": { "shapetype": { "enum": ["triangle", "rtTriangle", "rightArrow", "leftRightArrow"] } } },
+          "then": { "required": ["direction"] },
+          "else": { "properties": { "direction": false } }
+        }
+      ],
       "properties": {
         "obj": { "const": 9 },
         "l": { "$ref": "#/$defs/px" },
@@ -360,7 +378,7 @@
         "endarrow": { "$ref": "#/$defs/lineEnd" },
         "name": { "type": "string" },
         "points": { "type": "array", "minItems": 4, "maxItems": 44, "items": { "type": "number" }, "description": "The points the curve passes, page coordinates [x0, y0, x1, y1, …], 2..22 points" },
-        "bezier": { "type": "array", "items": { "type": "number" }, "description": "[c1x, c1y, c2x, c2y, x, y] per segment (points − 1 segments), Catmull-Rom" }
+        "bezier": { "type": "array", "minItems": 6, "items": { "type": "number" }, "description": "[c1x, c1y, c2x, c2y, x, y] per segment (points − 1 segments), Catmull-Rom" }
       }
     },
 
