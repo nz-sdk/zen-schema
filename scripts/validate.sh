@@ -13,8 +13,8 @@
 #   page/<v>/zenpage.schema.json     must itself be a valid JSON Schema 2020-12
 #   SHA256SUMS                       final schema files must match their recorded hashes
 #
-# Requires xmllint (libxml2) and python3 with jsonschema 4.x (python3-jsonschema).
-# Exits non-zero on the first kind of failure it reports.
+# Requires xmllint (libxml2) and python3 with jsonschema 4.18 or later (python3-jsonschema).
+# Runs every check, then exits 1 if any failed; exits 2 at once when a tool is missing.
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
@@ -25,7 +25,7 @@ ok() { pass=$((pass + 1)); echo "PASS $*"; }
 ng() { fail=$((fail + 1)); echo "FAIL $*"; }
 
 command -v xmllint >/dev/null 2>&1 || { echo "xmllint not found (install libxml2-utils / libxml2)"; exit 2; }
-python3 -c 'import jsonschema' >/dev/null 2>&1 || { echo "python3 jsonschema not found (install python3-jsonschema)"; exit 2; }
+python3 -I -c 'import jsonschema, referencing' >/dev/null 2>&1 || { echo "python3 jsonschema 4.18+ not found (install python3-jsonschema)"; exit 2; }
 
 for dir in samples/*/; do
   v=$(basename "$dir")
@@ -132,6 +132,11 @@ for schema in page/*/zenpage.schema.json; do
     if out=$(jcheck "$schema" "$f" 2>&1); then ok "valid   $f against $schema"; else ng "valid   $f against $schema"; echo "$out"; fi
   done
   [ "$found" = 1 ] || ng "$schema has no samples in samples/page/$v"
+done
+for dir in samples/page/*/; do
+  [ -d "$dir" ] || continue
+  schema="page/$(basename "$dir")/zenpage.schema.json"
+  [ -f "$schema" ] || ng "$dir has no schema $schema"
 done
 for f in samples/invalid/page/*/*.json; do
   [ -f "$f" ] || continue

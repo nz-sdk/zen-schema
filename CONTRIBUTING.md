@@ -19,6 +19,7 @@ exist to keep published URLs trustworthy.
 | `SHA256SUMS` | Hashes of the final schema files. Append-only. |
 | `scripts/validate.sh` | The whole test suite. CI runs exactly this. |
 | `scripts/check-immutable.sh` | Checks that `SHA256SUMS` only grew. CI runs it on pull requests. |
+| `scripts/test-checks.sh` | Tests the checks: broken copies of the repository must be reported. CI runs it too. |
 | `index.html` | Landing page for GitHub Pages. |
 
 ## Invariants — do not break these
