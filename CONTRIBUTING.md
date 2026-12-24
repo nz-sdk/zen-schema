@@ -17,10 +17,12 @@ exist to keep published URLs trustworthy.
 | `samples/page/<v>/*.json` | Synthetic page JSON that must validate. |
 | `samples/invalid/page/<v>/*.json` | Synthetic page JSON that must be rejected; the expected error is in the matching `.expect` file (JSON has no comments). |
 | `SHA256SUMS` | Hashes of the final schema files. Append-only. |
-| `scripts/validate.sh` | The whole test suite. CI runs exactly this. |
+| `scripts/validate.sh` | Validates every schema and sample. CI runs exactly this. |
 | `scripts/check-immutable.sh` | Checks that `SHA256SUMS` only grew. CI runs it on pull requests. |
 | `scripts/test-checks.sh` | Tests the checks: broken copies of the repository must be reported. CI runs it too. |
+| `scripts/jsonschema-check.py` | JSON Schema checker used by `validate.sh`. |
 | `index.html` | Landing page for GitHub Pages. |
+| `docs/audit.md` | What was audited, when, and what was left open. |
 
 ## Invariants — do not break these
 
@@ -36,19 +38,20 @@ exist to keep published URLs trustworthy.
 5. **Every schema change comes with a sample.** A change that accepts more needs a valid sample
    that uses it; a change that rejects more needs a negative sample with its expected error.
 6. **No DOCTYPE in samples.** Reference schemas with `xml-model` (see [SECURITY.md](SECURITY.md)).
-7. **No network during validation.** `validate.sh` runs xmllint with `--nonet`, and `jsonschema-check.py` resolves `$ref` only inside the schema file.
+7. **No network during validation.** `validate.sh` runs xmllint with `--nonet`, and `jsonschema-check.py` resolves `$ref`
+   only to schema files of this repository.
 
 ## Validate locally — the same command CI runs
 
 You need `xmllint` (libxml2: `apt install libxml2-utils`, or preinstalled on macOS) and Python 3
-with jsonschema 4.x (`apt install python3-jsonschema`, or `pip install jsonschema`).
+with jsonschema 4.18 or later (`apt install python3-jsonschema`, or `pip install 'jsonschema>=4.18'`).
 
 ```sh
 sh scripts/validate.sh
 ```
 
 It prints one `PASS`/`FAIL` line per check and a final count, and exits non-zero on any failure.
-On a pull request CI also runs `sh scripts/check-immutable.sh origin/main`.
+CI also runs `sh scripts/test-checks.sh` and, on a pull request, `sh scripts/check-immutable.sh origin/main`.
 
 ## How the checks earn trust
 

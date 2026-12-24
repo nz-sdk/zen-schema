@@ -2,7 +2,7 @@
 
 ## Threat model
 
-This repository publishes **static schema files** (DTDs) and synthetic samples. It runs no service
+This repository publishes **static schema files** (DTDs and JSON Schemas) and synthetic samples. It runs no service
 and ships no executable code for users; `scripts/` is only for CI. What it controls is the content
 served at `https://nz-sdk.github.io/zen-schema/…`, which other tools may fetch and trust.
 
@@ -46,4 +46,4 @@ Do not open a public issue. If you cannot use GitHub, email
 ## Supported versions
 
 Every published schema is served unchanged indefinitely. A fix to a final version is published as
-a new version; the draft (3.0 today) is fixed in place.
+a new version; the drafts (3.0, page 1.0 and page 2.0 today) are fixed in place.
